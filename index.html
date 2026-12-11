@@ -2,10 +2,10 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Gắp Ruồi Bằng Đũa — Đại Chiến Vua Ruồi</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     html, body {
       width: 100%;
       height: 100%;
@@ -13,6 +13,7 @@
       background: #1a120b;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       color: #f8efe4;
+      touch-action: manipulation;
     }
     #app {
       position: relative;
@@ -22,34 +23,35 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      padding: 8px;
       background: radial-gradient(circle at center, #2c1e12 0%, #140d07 100%);
     }
     .hud {
-      width: min(96vw, 1080px);
+      width: min(98vw, 1080px);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
-      margin-bottom: 10px;
-      background: rgba(34, 23, 14, 0.9);
-      border: 1px solid rgba(217, 169, 108, 0.32);
+      gap: 8px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+      background: rgba(34, 23, 14, 0.92);
+      border: 1px solid rgba(217, 169, 108, 0.34);
       border-radius: 12px;
       backdrop-filter: blur(8px);
-      font-size: 14px;
+      font-size: 13px;
     }
     .stats {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
     .stat { display: flex; align-items: baseline; gap: 5px; }
-    .stat-label { color: #c8b298; font-size: 12px; }
-    .stat-val { font-weight: 700; font-variant-numeric: tabular-nums; color: #ffe3b3; font-size: 15px; }
+    .stat-label { color: #c8b298; font-size: 11px; }
+    .stat-val { font-weight: 700; font-variant-numeric: tabular-nums; color: #ffe3b3; font-size: 14px; }
     .stage-pill {
-      padding: 3px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
@@ -62,31 +64,37 @@
       border-color: rgba(251, 191, 36, 0.7);
       color: #fde047;
     }
-    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    button, select {
+    .stage-pill.super {
+      background: linear-gradient(90deg, rgba(153, 27, 27, 0.85), rgba(126, 34, 206, 0.75));
+      border-color: #f43f5e;
+      color: #fef08a;
+      box-shadow: 0 0 12px rgba(244, 63, 94, 0.45);
+    }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    button {
       background: rgba(255, 227, 179, 0.12);
       color: #f8efe4;
       border: 1px solid rgba(217, 169, 108, 0.35);
       border-radius: 8px;
-      padding: 6px 12px;
-      font-size: 13px;
+      padding: 6px 11px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       transition: background 0.15s, transform 0.1s;
     }
-    button:hover, select:hover { background: rgba(255, 227, 179, 0.22); }
+    button:hover { background: rgba(255, 227, 179, 0.22); }
     button:active { transform: scale(0.96); }
     button.primary { background: #d97706; border-color: #f59e0b; color: #fff; }
     button.primary:hover { background: #ea8510; }
     button.boss-btn { background: linear-gradient(135deg, #dc2626, #b45309); border-color: #fbbf24; color: #fff; }
-    button.boss-btn:hover { filter: brightness(1.1); }
-    select option { background: #251910; color: #f8efe4; }
+    button.super-btn { background: linear-gradient(135deg, #991b1b, #7e22ce); border-color: #fb7185; color: #fef08a; box-shadow: 0 0 16px rgba(244, 63, 94, 0.45); }
+    button.boss-btn:hover, button.super-btn:hover { filter: brightness(1.12); }
 
     .stage-wrap {
       position: relative;
-      width: min(96vw, 1080px);
+      width: min(98vw, 1080px);
       aspect-ratio: 16 / 9;
-      max-height: calc(100vh - 96px);
+      max-height: calc(100vh - 104px);
       border-radius: 14px;
       overflow: hidden;
       border: 2px solid rgba(217, 169, 108, 0.38);
@@ -98,18 +106,17 @@
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(20, 13, 7, 0.74);
+      background: rgba(20, 13, 7, 0.78);
       backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
       cursor: default;
-      transition: opacity 0.22s;
+      transition: opacity 0.2s;
     }
     .overlay.hidden { opacity: 0; pointer-events: none; }
 
-    /* Special cutscene overlay that leaves the center (Boss on poop!) completely visible */
     .cutscene-hud {
       position: absolute;
       inset: 0;
@@ -117,7 +124,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 18px 24px 20px;
+      padding: 14px 20px 16px;
       pointer-events: none;
       cursor: default;
     }
@@ -126,59 +133,64 @@
       background: linear-gradient(90deg, rgba(127, 29, 29, 0.92), rgba(154, 52, 18, 0.92), rgba(127, 29, 29, 0.92));
       border: 2px solid #fbbf24;
       border-radius: 12px;
-      padding: 10px 26px;
+      padding: 8px 22px;
       text-align: center;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
     }
-    .boss-banner-top h2 { color: #fef08a; font-size: 22px; letter-spacing: 0.5px; }
-    .boss-banner-top p { color: #fed7aa; font-size: 13px; margin-top: 2px; }
+    .boss-banner-top.super-theme {
+      background: linear-gradient(90deg, rgba(88, 28, 135, 0.94), rgba(153, 27, 27, 0.94), rgba(88, 28, 135, 0.94));
+      border-color: #fb7185;
+    }
+    .boss-banner-top h2 { color: #fef08a; font-size: clamp(15px, 2.4vw, 22px); letter-spacing: 0.4px; }
+    .boss-banner-top p { color: #fed7aa; font-size: clamp(11px, 1.4vw, 13px); margin-top: 2px; }
     .boss-banner-bot {
       pointer-events: auto;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 8px;
-      background: rgba(22, 13, 8, 0.84);
+      background: rgba(22, 13, 8, 0.88);
       border: 1px solid rgba(251, 191, 36, 0.55);
       border-radius: 12px;
-      padding: 12px 22px;
+      padding: 10px 18px;
       text-align: center;
       backdrop-filter: blur(4px);
     }
-    .boss-banner-bot p { font-size: 13px; color: #fde68a; }
+    .boss-banner-bot p { font-size: clamp(11px, 1.4vw, 13px); color: #fde68a; }
 
     .card {
-      max-width: 460px;
+      max-width: 480px;
       width: 100%;
-      background: linear-gradient(160deg, #2d1f14, #1e140c);
+      background: linear-gradient(160deg, #2d1f14, #1c120a);
       border: 1px solid rgba(235, 186, 120, 0.45);
       border-radius: 16px;
-      padding: 24px;
+      padding: 20px;
       text-align: center;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
     }
-    .card h1 { font-size: 23px; color: #ffdfa8; margin-bottom: 10px; }
-    .card p { color: #d8c4ad; font-size: 14px; line-height: 1.55; margin-bottom: 14px; }
+    .card h1 { font-size: clamp(18px, 2.6vw, 23px); color: #ffdfa8; margin-bottom: 8px; }
+    .card p { color: #d8c4ad; font-size: 13px; line-height: 1.5; margin-bottom: 12px; }
     .rules {
       text-align: left;
-      background: rgba(0, 0, 0, 0.3);
+      background: rgba(0, 0, 0, 0.32);
       border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 18px;
-      font-size: 13px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 12.5px;
       color: #e8d7c3;
-      line-height: 1.62;
+      line-height: 1.58;
     }
-    .rules li { margin-left: 16px; margin-bottom: 4px; }
+    .rules li { margin-left: 16px; margin-bottom: 3px; }
     .highlight { color: #fbbf24; font-weight: 700; }
-    .warn { color: #f87171; font-weight: 700; }
-    .btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .warn { color: #fb7185; font-weight: 700; }
+    .btn-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
     .hint-bar {
-      width: min(96vw, 1080px);
-      margin-top: 8px;
+      width: min(98vw, 1080px);
+      margin-top: 6px;
       display: flex;
       justify-content: space-between;
-      font-size: 12px;
+      gap: 8px;
+      font-size: 11.5px;
       color: #b49b80;
       padding: 0 4px;
     }
@@ -189,14 +201,13 @@
     <div class="hud">
       <div class="stats">
         <span id="stagePill" class="stage-pill">Màn 1 • Bình thường</span>
-        <div class="stat"><span class="stat-label">Tiến độ</span><span id="progVal" class="stat-val">0 / 10 🪰</span></div>
+        <div class="stat"><span class="stat-label" id="progLabel">Tiến độ</span><span id="progVal" class="stat-val">0 / 10 🪰</span></div>
         <div class="stat"><span class="stat-label">Điểm</span><span id="scoreVal" class="stat-val">0</span></div>
         <div class="stat"><span class="stat-label">Trúng</span><span id="accVal" class="stat-val">0%</span></div>
-        <div class="stat"><span class="stat-label">Thời gian</span><span id="timeVal" class="stat-val">0s</span></div>
-        <div class="stat"><span class="stat-label">Trạng thái</span><span id="stateVal" class="stat-val" style="font-size:13px;color:#86efac;">Đang bay</span></div>
+        <div class="stat"><span class="stat-label">Trạng thái</span><span id="stateVal" class="stat-val" style="font-size:12.5px;color:#86efac;">Đang bay</span></div>
       </div>
       <div class="controls">
-        <button id="soundBtn">🔊 Âm thanh</button>
+        <button id="soundBtn">🔊</button>
         <button id="restartBtn" class="primary">Chơi lại</button>
       </div>
     </div>
@@ -204,37 +215,37 @@
     <div class="stage-wrap" id="stageWrap">
       <canvas id="game"></canvas>
 
-      <!-- Boss Intro Cutscene UI (clear center so player sees the Crowned Boss on the Poop!) -->
+      <!-- Cutscene UI (Boss 1 & Super Boss!) -->
       <div class="cutscene-hud hidden" id="cutsceneHud">
-        <div class="boss-banner-top">
-          <h2>👑 VUA RUỒI XUẤT HIỆN! 👑</h2>
-          <p>Bạn đã diệt gọn 10 con ruồi thường — Vua Ruồi đội vương miện đang ngự trên bãi phân!</p>
+        <div class="boss-banner-top" id="cutsceneTop">
+          <h2 id="cutsceneTitle">👑 VUA RUỒI XUẤT HIỆN! 👑</h2>
+          <p id="cutsceneSub">Bạn đã diệt gọn 10 con ruồi thường — Vua Ruồi đội vương miện đang ngự trên bãi phân!</p>
         </div>
         <div class="boss-banner-bot">
-          <p>🔥 <b>Độ khó chuyển sang mức KHÓ:</b> Đũa có độ trễ kẹp 80ms, Boss tự né đũa, tỉ lệ gắp khi đậu chỉ <b>5%</b>!</p>
-          <button id="fightBossBtn" class="boss-btn" style="padding:9px 24px;font-size:15px;">⚔️ Vào gắp Ruồi Boss!</button>
+          <p id="cutsceneRule">🔥 <b>Màn 2 (Khó):</b> Đũa có độ trễ kẹp 80ms, Boss tự né đũa, tỉ lệ gắp khi đậu chỉ <b>5%</b>!</p>
+          <button id="fightBossBtn" class="boss-btn" style="padding:8px 22px;font-size:14px;">⚔️ Vào gắp Ruồi Boss!</button>
         </div>
       </div>
 
-      <!-- Start / Victory Overlay -->
+      <!-- Start / Stage Clear / Lose / Victory Overlay -->
       <div class="overlay" id="overlay">
         <div class="card">
-          <h1 id="overlayTitle">🥢 Gắp Ruồi Bằng Đũa</h1>
-          <p id="overlayDesc">Bắt đủ <b>10 con ruồi</b> ở mức bình thường để khiêu chiến <b>Vua Ruồi đội vương miện</b> ở mức khó!</p>
+          <h1 id="overlayTitle">🥢 Gắp Ruồi → 👑 Đại Chiến Vua Ruồi</h1>
+          <p id="overlayDesc">Chinh phục đủ 3 màn: từ ruồi thường đến <b>Vua Ruồi</b> và <b>Màn Siêu Khó 5 đôi đũa</b>!</p>
           <ul class="rules" id="overlayRules">
-            <li><b>Màn 1 (Bình thường):</b> Bắt đủ <span class="highlight">10 con ruồi</span> bay bất định lúc nhanh lúc chậm (khi đậu tỉ lệ trúng <b>10%</b>).</li>
-            <li><b>Màn Boss (🔥 Khó):</b> Sau con thứ 10, cảnh chuyển sang <span class="highlight">Con Ruồi Boss đội vương miện đậu trên bãi phân</span>!</li>
-            <li>Ở màn Boss: đũa kẹp có độ trễ (phải đón đầu), vùng gắp hẹp, Boss tự né khi đũa áp sát và tỉ lệ gắp lúc đậu chỉ còn <span class="warn">5%</span>.</li>
+            <li><b>Màn 1 (Bình thường):</b> Bắt đủ <span class="highlight">10 con ruồi</span> (đậu trúng 10%).</li>
+            <li><b>Màn 2 (🔥 Khó — Vua Ruồi):</b> Cảnh <span class="highlight">Ruồi Boss đội vương miện đậu trên bãi phân</span>, đũa trễ 80ms, Boss tự né, đậu trúng 5%.</li>
+            <li><b>Màn 3 (💀 Siêu Khó — 5 Đôi Đũa):</b> Sau khi bắt được Vua Ruồi! Bạn chỉ có đúng <span class="warn">5 lần gắp</span> — mỗi lần gắp hụt sẽ <span class="warn">GÃY ĐŨA &amp; ĐỔI ĐŨA MỚI</span>!</li>
           </ul>
           <div class="btn-row" id="overlayBtns">
-            <button id="startBtn" class="primary" style="padding:10px 26px;font-size:15px;">Bắt đầu (Màn 1)</button>
+            <button id="startBtn" class="primary" style="padding:10px 26px;font-size:14px;">Bắt đầu (Màn 1)</button>
           </div>
         </div>
       </div>
     </div>
 
     <div class="hint-bar">
-      <span>Điều khiển: Chuột / Chạm để đưa đũa • Click / Space để kẹp gắp</span>
+      <span id="hintLeft">Chuột hoặc Chạm màn hình để đưa đũa • Click / Chạm / Space để gắp</span>
       <span id="speedReadout">Tốc độ bay: --</span>
     </div>
   </div>
@@ -251,64 +262,82 @@
       const startBtn = document.getElementById('startBtn');
       const restartBtn = document.getElementById('restartBtn');
       const soundBtn = document.getElementById('soundBtn');
+
       const cutsceneHud = document.getElementById('cutsceneHud');
+      const cutsceneTop = document.getElementById('cutsceneTop');
+      const cutsceneTitle = document.getElementById('cutsceneTitle');
+      const cutsceneSub = document.getElementById('cutsceneSub');
+      const cutsceneRule = document.getElementById('cutsceneRule');
       const fightBossBtn = document.getElementById('fightBossBtn');
 
       const stagePill = document.getElementById('stagePill');
+      const progLabel = document.getElementById('progLabel');
       const progVal = document.getElementById('progVal');
       const scoreVal = document.getElementById('scoreVal');
       const accVal = document.getElementById('accVal');
-      const timeVal = document.getElementById('timeVal');
       const stateVal = document.getElementById('stateVal');
       const speedReadout = document.getElementById('speedReadout');
 
       const W = 960;
       const H = 540;
       const TARGET_NORMAL_FLIES = 10;
+      const MAX_SUPER_CHOPSTICKS = 5;
 
-      // Difficulty configs: Normal for first 10 flies, Hard for Boss!
+      // 5 distinct pairs of chopsticks for Stage 3 (breaks & swaps on every snap!)
+      const CHOPSTICK_STYLES = [
+        { name: 'Đũa Tre Mộc',         light: '#d39757', dark: '#8c5726', tipLight: '#b67d43', tipDark: '#7a4b1f', highlight: '#f2ca94', band: '#5c1818', shard: '#c98e4c' },
+        { name: 'Đũa Gỗ Mun Viền Đỏ',  light: '#475569', dark: '#0f172a', tipLight: '#334155', tipDark: '#020617', highlight: '#94a3b8', band: '#dc2626', shard: '#334155' },
+        { name: 'Đũa Sứ Thanh Hoa',    light: '#f1f5f9', dark: '#94a3b8', tipLight: '#e2e8f0', tipDark: '#64748b', highlight: '#ffffff', band: '#2563eb', shard: '#e2e8f0' },
+        { name: 'Đũa Ngọc Bích',       light: '#34d399', dark: '#065f46', tipLight: '#10b981', tipDark: '#064e3b', highlight: '#a7f3d0', band: '#fbbf24', shard: '#10b981' },
+        { name: 'Đũa Vàng Hoàng Kim',  light: '#fde047', dark: '#a16207', tipLight: '#facc15', tipDark: '#854d0e', highlight: '#fef9c3', band: '#ef4444', shard: '#facc15' }
+      ];
+
       const NORMAL_CFG = {
-        perchChance: 0.10,
-        coreFlyChance: 1.0,
-        edgeFlyChance: 0.90,
-        coreRadius: 19,
-        hitRadius: 31,
-        bugScale: 1.08,
-        snapDelay: 0.025,
-        snapCooldown: 0.25,
-        aimFollow: 26,
-        sway: 1.8,
-        speedMult: 1.0,
-        evadeDist: 0,
-        evadeChance: 0,
-        perchSpookSpeed: 9999,
-        perchMin: 1.7,
-        perchMax: 3.4,
-        hoverMax: 1.05
+        perchChance: 0.10, coreFlyChance: 1.0, edgeFlyChance: 0.90,
+        coreRadius: 19, hitRadius: 31, bugScale: 1.08, snapDelay: 0.025, snapCooldown: 0.25,
+        aimFollow: 26, sway: 1.8, speedMult: 1.0, evadeDist: 0, evadeChance: 0,
+        perchSpookSpeed: 9999, perchMin: 1.7, perchMax: 3.4, hoverMax: 1.05
       };
 
       const BOSS_HARD_CFG = {
-        perchChance: 0.05,      // 5% when perched on poop / yard!
-        coreFlyChance: 0.58,    // tight hard skill check even at center
-        edgeFlyChance: 0.18,    // grazing edge almost always slips
-        coreRadius: 11,
-        hitRadius: 18,
-        bugScale: 1.18,         // visibly larger Boss Fly, but tight pinch hitbox!
-        snapDelay: 0.080,       // 80ms real closing delay -> must lead shots!
-        snapCooldown: 0.44,
-        aimFollow: 16,
-        sway: 3.8,
-        speedMult: 1.48,
-        evadeDist: 112,
-        evadeChance: 0.68,
-        perchSpookSpeed: 320,   // creeping too fast spooks Boss off the poop!
-        perchMin: 0.9,
-        perchMax: 1.8,
-        hoverMax: 0.38
+        perchChance: 0.05, coreFlyChance: 0.58, edgeFlyChance: 0.18,
+        coreRadius: 11, hitRadius: 18, bugScale: 1.18, snapDelay: 0.080, snapCooldown: 0.44,
+        aimFollow: 16, sway: 3.8, speedMult: 1.48, evadeDist: 112, evadeChance: 0.68,
+        perchSpookSpeed: 320, perchMin: 0.9, perchMax: 1.8, hoverMax: 0.38
+      };
+
+      const SUPER_BOSS_CFG = {
+        perchChance: 0.03,      // 3% when perched!
+        coreFlyChance: 0.48,    // super hard precision!
+        edgeFlyChance: 0.14,
+        coreRadius: 9.5,
+        hitRadius: 16,
+        bugScale: 1.24,         // imposing Awakened Boss Fly!
+        snapDelay: 0.092,       // 92ms snap closing travel!
+        snapCooldown: 0.72,     // covers chopstick break + swap time
+        aimFollow: 14.5,
+        sway: 4.8,
+        speedMult: 1.74,        // blazing erratic speed!
+        evadeDist: 132,
+        evadeChance: 0.85,
+        perchSpookSpeed: 220,
+        perchMin: 0.65,
+        perchMax: 1.35,
+        hoverMax: 0.24
       };
 
       function getCfg() {
-        return (state.phase === 'BOSS_FIGHT' || state.phase === 'BOSS_INTRO') ? BOSS_HARD_CFG : NORMAL_CFG;
+        if (state.phase === 'SUPER_BOSS_FIGHT' || state.phase === 'SUPER_BOSS_INTRO') return SUPER_BOSS_CFG;
+        if (state.phase === 'BOSS_FIGHT' || state.phase === 'BOSS_INTRO') return BOSS_HARD_CFG;
+        return NORMAL_CFG;
+      }
+
+      function isSuperPhase() {
+        return state.phase === 'SUPER_BOSS_INTRO' || state.phase === 'SUPER_BOSS_FIGHT' || state.phase === 'SUPER_LOSE' || state.phase === 'SUPER_VICTORY';
+      }
+
+      function isAnyBossPhase() {
+        return state.phase === 'BOSS_INTRO' || state.phase === 'BOSS_FIGHT' || state.phase === 'BOSS_CLEAR' || isSuperPhase();
       }
 
       function resizeCanvas() {
@@ -355,17 +384,16 @@
         osc.start(now); osc.stop(now + 0.07);
 
         if (isBossCatch) {
-          // Victory fanfare arpeggio!
-          const notes = [523.25, 659.25, 783.99, 1046.5];
+          const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
           notes.forEach((f, idx) => {
             const o = audioCtx.createOscillator(), g = audioCtx.createGain();
             o.type = 'triangle';
-            const t0 = now + 0.05 + idx * 0.09;
+            const t0 = now + 0.05 + idx * 0.085;
             o.frequency.setValueAtTime(f, t0);
             g.gain.setValueAtTime(0.18, t0);
-            g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.35);
+            g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.36);
             o.connect(g); g.connect(audioCtx.destination);
-            o.start(t0); o.stop(t0 + 0.36);
+            o.start(t0); o.stop(t0 + 0.37);
           });
         } else if (caught) {
           const d = audioCtx.createOscillator(), dg = audioCtx.createGain();
@@ -379,24 +407,74 @@
         }
       }
 
-      function playBossIntroFanfare() {
+      // Crisp wooden SNAP / CRACK sound when chopsticks break!
+      function playChopstickBreak() {
         if (!soundEnabled || !audioCtx) return;
         const now = audioCtx.currentTime;
-        // Dramatic ominous royal entrance chord
-        const seq = [
-          { f: 146.8, t: 0.0, dur: 0.32 },
-          { f: 146.8, t: 0.36, dur: 0.22 },
-          { f: 220.0, t: 0.62, dur: 0.75 },
-          { f: 174.6, t: 0.62, dur: 0.75 },
-          { f: 110.0, t: 0.62, dur: 0.85 }
-        ];
+        // White noise crack burst
+        const len = Math.floor(audioCtx.sampleRate * 0.16);
+        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.18));
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buf;
+        const flt = audioCtx.createBiquadFilter();
+        flt.type = 'bandpass'; flt.frequency.setValueAtTime(1400, now); flt.Q.value = 1.4;
+        const ng = audioCtx.createGain();
+        ng.gain.setValueAtTime(0.42, now);
+        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        noise.connect(flt); flt.connect(ng); ng.connect(audioCtx.destination);
+        noise.start(now);
+
+        // Sharp snap pitch drop
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(420, now);
+        o.frequency.exponentialRampToValueAtTime(65, now + 0.12);
+        g.gain.setValueAtTime(0.22, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now); o.stop(now + 0.14);
+      }
+
+      function playSwapWhoosh() {
+        if (!soundEnabled || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(220, now);
+        o.frequency.exponentialRampToValueAtTime(680, now + 0.14);
+        g.gain.setValueAtTime(0.11, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now); o.stop(now + 0.17);
+      }
+
+      function playBossIntroFanfare(isSuper = false) {
+        if (!soundEnabled || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const seq = isSuper
+          ? [
+              { f: 110.0, t: 0.0, dur: 0.25 },
+              { f: 138.6, t: 0.26, dur: 0.25 },
+              { f: 164.8, t: 0.52, dur: 0.85 },
+              { f: 220.0, t: 0.52, dur: 0.85 },
+              { f: 82.4,  t: 0.52, dur: 0.95 }
+            ]
+          : [
+              { f: 146.8, t: 0.0, dur: 0.32 },
+              { f: 146.8, t: 0.36, dur: 0.22 },
+              { f: 220.0, t: 0.62, dur: 0.75 },
+              { f: 174.6, t: 0.62, dur: 0.75 },
+              { f: 110.0, t: 0.62, dur: 0.85 }
+            ];
         seq.forEach(n => {
-          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-          o.type = 'sawtooth';
-          const flt = audioCtx.createBiquadFilter();
-          flt.type = 'lowpass'; flt.frequency.value = 650;
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain(), flt = audioCtx.createBiquadFilter();
+          o.type = 'sawtooth'; flt.type = 'lowpass'; flt.frequency.value = isSuper ? 850 : 650;
           o.frequency.setValueAtTime(n.f, now + n.t);
-          g.gain.setValueAtTime(0.09, now + n.t);
+          g.gain.setValueAtTime(0.095, now + n.t);
           g.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.dur);
           o.connect(flt); flt.connect(g); g.connect(audioCtx.destination);
           o.start(now + n.t); o.stop(now + n.t + n.dur + 0.02);
@@ -409,14 +487,13 @@
         const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(260, now);
-        osc.frequency.exponentialRampToValueAtTime(1020, now + 0.13);
+        osc.frequency.exponentialRampToValueAtTime(1080, now + 0.13);
         gain.gain.setValueAtTime(0.13, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
         osc.connect(gain); gain.connect(audioCtx.destination);
         osc.start(now); osc.stop(now + 0.16);
       }
 
-      // Perch spots for Stage 1 (Dining Room)
       const normalPerchSpots = [
         { x: 242, y: 344, surfaceY: 344, z: 0.88 },
         { x: 486, y: 396, surfaceY: 396, z: 0.96 },
@@ -428,26 +505,30 @@
         { x: 295, y: 204, surfaceY: 204, z: 0.66 }
       ];
 
-      // Perch spots for Boss Stage (Royal Poop Throne + Yard)
       const POOP_THRONE = { x: 480, y: 326, surfaceY: 326, z: 1.06, isPoop: true };
       const bossPerchSpots = [
-        POOP_THRONE,
-        POOP_THRONE, // Boss strongly favors perching on its Royal Poop!
-        POOP_THRONE,
-        { x: 215, y: 368, surfaceY: 368, z: 0.92 }, // wooden crate
-        { x: 755, y: 356, surfaceY: 356, z: 0.90 }, // stone rock
-        { x: 330, y: 238, surfaceY: 238, z: 0.72 }, // bamboo fence top
+        POOP_THRONE, POOP_THRONE, POOP_THRONE,
+        { x: 215, y: 368, surfaceY: 368, z: 0.92 },
+        { x: 755, y: 356, surfaceY: 356, z: 0.90 },
+        { x: 330, y: 238, surfaceY: 238, z: 0.72 },
         { x: 640, y: 238, surfaceY: 238, z: 0.72 }
       ];
 
       const state = {
-        phase: 'MENU', // 'MENU' | 'NORMAL' | 'BOSS_INTRO' | 'BOSS_FIGHT' | 'VICTORY'
+        // 'MENU' | 'NORMAL' | 'BOSS_INTRO' | 'BOSS_FIGHT' | 'BOSS_CLEAR' | 'SUPER_BOSS_INTRO' | 'SUPER_BOSS_FIGHT' | 'SUPER_LOSE' | 'SUPER_VICTORY'
+        phase: 'MENU',
         normalCaught: 0,
         score: 0,
         attempts: 0,
         bossAttempts: 0,
-        perchAttempts: 0,
-        perchCatches: 0,
+        superUsed: 0,
+        chopsticksLeft: MAX_SUPER_CHOPSTICKS,
+        chopstickStyleIdx: 0,
+        // Chopstick break & swap animation state
+        swapPhase: 'READY', // 'READY' | 'BROKEN' | 'SWAPPING' | 'OUT_OF_STICKS'
+        swapTimer: 0,
+        swapSlide: 0, // 0 = in position, 1 = offscreen bottom-right
+        brokenPieces: [],
         streak: 0,
         elapsed: 0,
         cutsceneTimer: 0,
@@ -458,7 +539,7 @@
         prevAimX: W * 0.5,
         prevAimY: H * 0.5,
         aimSpeed: 0,
-        snapPhase: 'OPEN', // 'OPEN' | 'CLOSING' | 'HOLD' | 'OPENING'
+        snapPhase: 'OPEN',
         snapTimer: 0,
         snapAnim: 0,
         snapCooldown: 0,
@@ -473,17 +554,12 @@
 
       const insect = {
         isBoss: false,
-        x: 480,
-        y: 220,
-        z: 0.85,
-        vx: 150,
-        vy: 30,
-        angle: 0,
-        speed: 190,
-        targetSpeed: 210,
-        turnRate: 0,
-        turnTimer: 0,
-        flightMode: 'CRUISE', // 'HOVER' | 'CRUISE' | 'DART' | 'APPROACH' | 'PERCHED' | 'CAUGHT'
+        isSuper: false,
+        x: 480, y: 220, z: 0.85,
+        vx: 150, vy: 30, angle: 0,
+        speed: 190, targetSpeed: 210,
+        turnRate: 0, turnTimer: 0,
+        flightMode: 'CRUISE',
         modeTimer: 1.5,
         perchTarget: null,
         evadeCooldown: 0,
@@ -494,121 +570,194 @@
 
       function spawnNormalFly() {
         insect.isBoss = false;
+        insect.isSuper = false;
         const edge = Math.floor(Math.random() * 3);
         if (edge === 0) { insect.x = 30; insect.y = 90 + Math.random() * 240; insect.angle = (Math.random() - 0.5) * 0.8; }
         else if (edge === 1) { insect.x = 120 + Math.random() * (W - 240); insect.y = 35; insect.angle = Math.PI * 0.5 + (Math.random() - 0.5) * 1.1; }
         else { insect.x = W - 30; insect.y = 90 + Math.random() * 240; insect.angle = Math.PI + (Math.random() - 0.5) * 0.8; }
         insect.z = 0.72 + Math.random() * 0.25;
-        insect.speed = 225;
-        insect.targetSpeed = 225;
-        insect.vx = Math.cos(insect.angle) * insect.speed;
-        insect.vy = Math.sin(insect.angle) * insect.speed;
-        insect.flightMode = 'CRUISE';
-        insect.modeTimer = 0.9 + Math.random() * 1.1;
-        insect.turnTimer = 0.2;
-        insect.evadeCooldown = 0;
-        insect.perchTarget = null;
+        insect.speed = 225; insect.targetSpeed = 225;
+        insect.vx = Math.cos(insect.angle) * insect.speed; insect.vy = Math.sin(insect.angle) * insect.speed;
+        insect.flightMode = 'CRUISE'; insect.modeTimer = 0.9 + Math.random() * 1.1;
+        insect.turnTimer = 0.2; insect.evadeCooldown = 0; insect.perchTarget = null;
         state.trail = [];
       }
 
-      function enterBossCutscene() {
-        state.phase = 'BOSS_INTRO';
+      function enterBossCutscene(isSuper = false) {
+        state.phase = isSuper ? 'SUPER_BOSS_INTRO' : 'BOSS_INTRO';
         state.cutsceneTimer = 0;
         state.snapPhase = 'OPEN';
         state.snapAnim = 0;
         state.snapCooldown = 0;
+        state.swapPhase = 'READY';
+        state.swapSlide = 0;
+        state.brokenPieces = [];
         state.particles = [];
         state.popups = [];
         state.trail = [];
 
-        // Place Boss Fly proudly perched right on top of the Royal Poop!
+        if (isSuper) {
+          state.chopsticksLeft = MAX_SUPER_CHOPSTICKS;
+          state.chopstickStyleIdx = 0;
+          state.superUsed = 0;
+        } else {
+          state.chopstickStyleIdx = 0;
+        }
+
         insect.isBoss = true;
+        insect.isSuper = isSuper;
         insect.x = POOP_THRONE.x;
         insect.y = POOP_THRONE.y;
         insect.z = POOP_THRONE.z;
-        insect.speed = 0;
-        insect.vx = 0;
-        insect.vy = 0;
+        insect.speed = 0; insect.vx = 0; insect.vy = 0;
         insect.flightMode = 'PERCHED';
         insect.perchTarget = POOP_THRONE;
 
+        if (isSuper) {
+          cutsceneTop.className = 'boss-banner-top super-theme';
+          cutsceneTitle.textContent = '💀 MÀN SIÊU KHÓ: VUA RUỒI THỨC TỈNH! 💀';
+          cutsceneSub.textContent = 'Vua Ruồi nổi điên bốc hỏa trên Bãi Phân Hoàng Gia!';
+          cutsceneRule.innerHTML = '🥢 <b>CHỈ CÓ 5 LẦN GẮP:</b> Mỗi lần gắp hụt sẽ <b>GÃY ĐŨA &amp; ĐỔI ĐŨA MỚI</b>! Đậu trúng chỉ <b>3%</b> — Hết 5 đôi là thua!';
+          fightBossBtn.className = 'super-btn';
+          fightBossBtn.textContent = '🥢 Rút Đôi Đũa #1 — CHIẾN!';
+        } else {
+          cutsceneTop.className = 'boss-banner-top';
+          cutsceneTitle.textContent = '👑 VUA RUỒI XUẤT HIỆN! 👑';
+          cutsceneSub.textContent = 'Bạn đã diệt gọn 10 con ruồi thường — Vua Ruồi đội vương miện đang ngự trên bãi phân!';
+          cutsceneRule.innerHTML = '🔥 <b>Màn 2 (Khó):</b> Đũa có độ trễ kẹp 80ms, Boss tự né đũa, tỉ lệ gắp khi đậu chỉ <b>5%</b>!';
+          fightBossBtn.className = 'boss-btn';
+          fightBossBtn.textContent = '⚔️ Vào gắp Ruồi Boss!';
+        }
+
         cutsceneHud.classList.remove('hidden');
         overlay.classList.add('hidden');
-        playBossIntroFanfare();
+        playBossIntroFanfare(isSuper);
         updateHUD();
       }
 
-      function startBossFight() {
+      function startBossFightFromCutscene() {
         initAudio();
-        state.phase = 'BOSS_FIGHT';
-        state.bossAttempts = 0;
+        const isSuper = state.phase === 'SUPER_BOSS_INTRO';
+        state.phase = isSuper ? 'SUPER_BOSS_FIGHT' : 'BOSS_FIGHT';
+        if (!isSuper) state.bossAttempts = 0;
         state.snapPhase = 'OPEN';
         state.snapAnim = 0;
         state.snapCooldown = 0.2;
+        state.swapPhase = 'READY';
+        state.swapSlide = 0;
         cutsceneHud.classList.add('hidden');
         overlay.classList.add('hidden');
 
-        // Boss launches dramatically upward off the poop throne!
         insect.isBoss = true;
+        insect.isSuper = isSuper;
         insect.x = POOP_THRONE.x;
         insect.y = POOP_THRONE.y;
         insect.z = POOP_THRONE.z;
         insect.perchTarget = null;
         insect.flightMode = 'DART';
         insect.angle = -Math.PI * 0.5 + (Math.random() - 0.5) * 0.9;
-        insect.speed = 620;
-        insect.targetSpeed = 620;
+        insect.speed = isSuper ? 740 : 620;
+        insect.targetSpeed = insect.speed;
         insect.vx = Math.cos(insect.angle) * insect.speed;
         insect.vy = Math.sin(insect.angle) * insect.speed;
-        insect.modeTimer = 0.55;
+        insect.modeTimer = 0.5;
         insect.evadeCooldown = 0.35;
+
         playDodgeZip();
-        addBurst(POOP_THRONE.x, POOP_THRONE.y, '#fbbf24', 18, 175);
-        addPopup(POOP_THRONE.x, POOP_THRONE.y - 45, '👑 VUA RUỒI CẤT CÁNH!', '#fde047', 22);
+        addBurst(POOP_THRONE.x, POOP_THRONE.y, isSuper ? '#fb7185' : '#fbbf24', 20, 190);
+        addPopup(POOP_THRONE.x, POOP_THRONE.y - 45, isSuper ? '💀 VUA RUỒI HÓA CUỒNG! (5 ĐŨA)' : '👑 VUA RUỒI CẤT CÁNH!', isSuper ? '#fb7185' : '#fde047', 21);
         updateHUD();
       }
 
       function chooseNextFlightMode(justPerched = false) {
         const cfg = getCfg();
-        const isBoss = state.phase === 'BOSS_FIGHT';
+        const isBoss = state.phase === 'BOSS_FIGHT' || state.phase === 'SUPER_BOSS_FIGHT';
+        const isSuper = state.phase === 'SUPER_BOSS_FIGHT';
         const spots = isBoss ? bossPerchSpots : normalPerchSpots;
         const r = Math.random();
 
-        if (!justPerched && r < (isBoss ? 0.22 : 0.24)) {
+        if (!justPerched && r < (isSuper ? 0.18 : isBoss ? 0.22 : 0.24)) {
           insect.flightMode = 'APPROACH';
           insect.perchTarget = spots[Math.floor(Math.random() * spots.length)];
-          insect.targetSpeed = (isBoss ? 240 : 190) + Math.random() * 100;
-          insect.modeTimer = 3.2;
-        } else if (r < (isBoss ? 0.65 : 0.50)) {
+          insect.targetSpeed = (isSuper ? 290 : isBoss ? 240 : 190) + Math.random() * 110;
+          insect.modeTimer = 2.8;
+        } else if (r < (isSuper ? 0.72 : isBoss ? 0.65 : 0.50)) {
           insect.flightMode = 'DART';
-          insect.targetSpeed = (isBoss ? 480 : 440) * cfg.speedMult + Math.random() * (isBoss ? 300 : 220);
+          insect.targetSpeed = (isBoss ? 480 : 440) * cfg.speedMult + Math.random() * (isSuper ? 340 : 280);
           insect.angle += (Math.random() < 0.5 ? 1 : -1) * (0.9 + Math.random() * 1.5);
-          insect.modeTimer = isBoss ? (0.28 + Math.random() * 0.48) : (0.35 + Math.random() * 0.5);
-        } else if (r < (isBoss ? 0.78 : 0.74)) {
+          insect.modeTimer = isSuper ? (0.24 + Math.random() * 0.42) : isBoss ? (0.28 + Math.random() * 0.48) : (0.35 + Math.random() * 0.5);
+        } else if (r < (isSuper ? 0.80 : isBoss ? 0.78 : 0.74)) {
           insect.flightMode = 'HOVER';
           insect.targetSpeed = 42 + Math.random() * 55;
-          insect.modeTimer = (isBoss ? 0.22 : 0.65) + Math.random() * cfg.hoverMax;
+          insect.modeTimer = (isSuper ? 0.16 : isBoss ? 0.22 : 0.65) + Math.random() * cfg.hoverMax;
         } else {
           insect.flightMode = 'CRUISE';
           insect.targetSpeed = (165 + Math.random() * 175) * cfg.speedMult;
-          insect.modeTimer = (isBoss ? 0.5 : 0.85) + Math.random() * (isBoss ? 0.85 : 1.25);
+          insect.modeTimer = (isBoss ? 0.45 : 0.85) + Math.random() * (isBoss ? 0.75 : 1.25);
         }
       }
 
       function triggerBossEvasion(awayFromX, awayFromY, reasonText = '') {
-        const cfg = BOSS_HARD_CFG;
+        const cfg = getCfg();
         insect.flightMode = 'DART';
         insect.perchTarget = null;
         insect.angle = Math.atan2(insect.y - awayFromY, insect.x - awayFromX) + (Math.random() - 0.5) * 1.3;
-        insect.speed = (560 + Math.random() * 180) * cfg.speedMult;
+        insect.speed = (560 + Math.random() * 190) * cfg.speedMult;
         insect.targetSpeed = insect.speed;
         insect.vx = Math.cos(insect.angle) * insect.speed;
         insect.vy = Math.sin(insect.angle) * insect.speed;
-        insect.modeTimer = 0.42 + Math.random() * 0.3;
-        insect.evadeCooldown = 0.35;
+        insect.modeTimer = 0.40 + Math.random() * 0.28;
+        insect.evadeCooldown = insect.isSuper ? 0.26 : 0.35;
         playDodgeZip();
-        addBurst(insect.x, insect.y, '#fde047', 10, 145);
+        addBurst(insect.x, insect.y, insect.isSuper ? '#fb7185' : '#fde047', 10, 150);
         if (reasonText) addPopup(insect.x, insect.y - 26, reasonText, '#f87171', 16);
+      }
+
+      // Break current chopsticks into 2 spinning halves + splinters, then swap in next pair!
+      function breakCurrentChopsticks(tipX, tipY) {
+        const style = CHOPSTICK_STYLES[state.chopstickStyleIdx] || CHOPSTICK_STYLES[0];
+        playChopstickBreak();
+        state.shakeTime = 0.25;
+        state.chopsticksLeft--;
+        state.superUsed++;
+
+        // Calculate chopstick vector so broken front tips fly realistically from exact chopstick midpoints
+        const handX = W * 0.84 + (tipX - W * 0.5) * 0.34;
+        const handY = H + 75 + (tipY - H * 0.5) * 0.16;
+        const angle = Math.atan2(tipY - handY, tipX - handX);
+        const midX = (handX + tipX) * 0.5;
+        const midY = (handY + tipY) * 0.5;
+
+        // Two broken front chopstick halves spinning away with gravity!
+        for (const side of [-1, 1]) {
+          state.brokenPieces.push({
+            x: midX + side * 14,
+            y: midY + side * 8,
+            vx: -120 + side * 145 + (Math.random() - 0.5) * 80,
+            vy: -240 - Math.random() * 120,
+            angle: angle,
+            vAngle: side * (7 + Math.random() * 6),
+            len: Math.hypot(tipX - handX, tipY - handY) * 0.52,
+            colorLight: side === 1 ? style.light : style.tipLight,
+            colorDark: side === 1 ? style.dark : style.tipDark,
+            life: 1.0
+          });
+        }
+
+        // Wood/porcelain/jade/gold splinters!
+        addBurst(midX, midY, style.shard, 18, 220);
+        addBurst(tipX, tipY, '#fffbeb', 8, 120);
+
+        if (state.chopsticksLeft > 0) {
+          state.swapPhase = 'BROKEN';
+          state.swapTimer = 0.30;
+          addPopup(tipX, tipY - 36, `💥 GÃY ${style.name.toUpperCase()}! (Còn ${state.chopsticksLeft} đôi)`, '#fb7185', 18);
+        } else {
+          state.swapPhase = 'OUT_OF_STICKS';
+          state.swapTimer = 0.85;
+          addPopup(tipX, tipY - 36, '💥 GÃY ĐÔI ĐŨA CUỐI CÙNG!', '#ef4444', 21);
+        }
+        updateHUD();
       }
 
       function addPopup(x, y, text, color = '#ffe3b3', size = 18) {
@@ -618,60 +767,79 @@
         for (let i = 0; i < count; i++) {
           const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
           const sp = speed * (0.45 + Math.random() * 0.75);
-          state.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 2 + Math.random() * 3.2, color, life: 0.55 + Math.random() * 0.28 });
+          state.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 2 + Math.random() * 3.2, color, life: 0.55 + Math.random() * 0.3 });
         }
       }
 
+      function renderChopstickIcons() {
+        let s = '';
+        for (let i = 0; i < MAX_SUPER_CHOPSTICKS; i++) {
+          s += i < (MAX_SUPER_CHOPSTICKS - state.chopsticksLeft) ? '💥' : '🥢';
+        }
+        return `${s} (${state.chopsticksLeft}/${MAX_SUPER_CHOPSTICKS})`;
+      }
+
       function updateHUD() {
-        const isBoss = state.phase === 'BOSS_FIGHT' || state.phase === 'BOSS_INTRO';
         const cfg = getCfg();
         const perchPct = Math.round(cfg.perchChance * 100);
 
-        if (isBoss) {
-          stagePill.textContent = '👑 Màn Boss • 🔥 Khó';
+        if (isSuperPhase()) {
+          stagePill.textContent = '💀 Màn 3 • SIÊU KHÓ';
+          stagePill.className = 'stage-pill super';
+          progLabel.textContent = 'Đũa còn';
+          progVal.textContent = renderChopstickIcons();
+          progVal.style.color = state.chopsticksLeft <= 1 ? '#fb7185' : '#fef08a';
+        } else if (isAnyBossPhase()) {
+          stagePill.textContent = '👑 Màn 2 • 🔥 Khó';
           stagePill.className = 'stage-pill boss';
-          progVal.textContent = '👑 Vua Ruồi!';
+          progLabel.textContent = 'Mục tiêu';
+          progVal.textContent = '👑 Vua Ruồi';
           progVal.style.color = '#fde047';
         } else {
           stagePill.textContent = 'Màn 1 • Bình thường';
           stagePill.className = 'stage-pill';
+          progLabel.textContent = 'Tiến độ';
           progVal.textContent = `${state.normalCaught} / ${TARGET_NORMAL_FLIES} 🪰`;
           progVal.style.color = '#ffe3b3';
         }
 
         scoreVal.textContent = state.score;
-        const totalCaught = state.normalCaught + (state.phase === 'VICTORY' ? 1 : 0);
-        const acc = state.attempts > 0 ? Math.round((totalCaught / state.attempts) * 100) : 0;
-        accVal.textContent = `${acc}%`;
-        timeVal.textContent = `${Math.floor(state.elapsed)}s`;
+        const wins = state.normalCaught + (state.phase === 'BOSS_CLEAR' || isSuperPhase() ? 1 : 0) + (state.phase === 'SUPER_VICTORY' ? 1 : 0);
+        accVal.textContent = `${state.attempts > 0 ? Math.min(100, Math.round((wins / state.attempts) * 100)) : 0}%`;
 
-        if (state.phase === 'BOSS_INTRO') {
-          stateVal.textContent = 'Boss ngự bãi phân!';
+        if (state.phase === 'BOSS_INTRO' || state.phase === 'SUPER_BOSS_INTRO') {
+          stateVal.textContent = 'Ngự trên bãi phân!';
           stateVal.style.color = '#fde047';
+        } else if (state.swapPhase === 'BROKEN' || state.swapPhase === 'SWAPPING') {
+          stateVal.textContent = 'Đang đổi đũa mới...';
+          stateVal.style.color = '#fb7185';
         } else if (insect.flightMode === 'PERCHED') {
-          stateVal.textContent = `Đang đậu (${perchPct}% trúng)`;
+          stateVal.textContent = `Đậu (${perchPct}% trúng)`;
           stateVal.style.color = '#fbbf24';
         } else if (insect.flightMode === 'DART') {
-          stateVal.textContent = isBoss ? 'Boss lao vút!' : 'Bay cực nhanh!';
+          stateVal.textContent = insect.isSuper ? 'Hóa cuồng vọt lẹ!' : insect.isBoss ? 'Boss lao vút!' : 'Bay cực nhanh!';
           stateVal.style.color = '#f87171';
         } else if (insect.flightMode === 'HOVER') {
           stateVal.textContent = 'Bay chậm';
           stateVal.style.color = '#86efac';
         } else if (insect.flightMode === 'CAUGHT') {
-          stateVal.textContent = isBoss ? '👑 ĐÃ KẸP BOSS!' : 'Kẹp trúng!';
+          stateVal.textContent = insect.isBoss ? '👑 KẸP TRÚNG BOSS!' : 'Kẹp trúng!';
           stateVal.style.color = '#38bdf8';
         } else {
-          stateVal.textContent = isBoss ? 'Boss lạng lách' : 'Đang bay lượn';
+          stateVal.textContent = insect.isBoss ? 'Boss lạng lách' : 'Đang bay lượn';
           stateVal.style.color = '#fde68a';
         }
 
         const sp = insect.flightMode === 'PERCHED' ? '0 px/s' : `${Math.round(insect.speed)} px/s`;
-        speedReadout.textContent = `${isBoss ? '👑 Ruồi Boss (Khó)' : '🪰 Ruồi thường (Bình thường)'} • Đậu: ${perchPct}% • Tốc độ: ${sp}`;
+        const stickName = CHOPSTICK_STYLES[state.chopstickStyleIdx]?.name || 'Đũa Tre';
+        speedReadout.textContent = isSuperPhase()
+          ? `🥢 Đang cầm: ${stickName} • Đậu: ${perchPct}% • Tốc độ: ${sp}`
+          : `${insect.isBoss ? '👑 Vua Ruồi (Khó)' : '🪰 Ruồi thường'} • Đậu: ${perchPct}% • Tốc độ: ${sp}`;
       }
 
       function beginSnap() {
-        if (state.phase !== 'NORMAL' && state.phase !== 'BOSS_FIGHT') return;
-        if (state.snapCooldown > 0 || state.snapPhase !== 'OPEN') return;
+        if (state.phase !== 'NORMAL' && state.phase !== 'BOSS_FIGHT' && state.phase !== 'SUPER_BOSS_FIGHT') return;
+        if (state.snapCooldown > 0 || state.snapPhase !== 'OPEN' || state.swapPhase !== 'READY') return;
         initAudio();
         const cfg = getCfg();
         state.snapPhase = 'CLOSING';
@@ -682,10 +850,9 @@
         state.attempts++;
         if (state.phase === 'BOSS_FIGHT') state.bossAttempts++;
 
-        // Boss reflex juke when you start closing!
-        if (state.phase === 'BOSS_FIGHT' && insect.flightMode !== 'CAUGHT' && insect.flightMode !== 'PERCHED') {
+        if ((state.phase === 'BOSS_FIGHT' || state.phase === 'SUPER_BOSS_FIGHT') && insect.flightMode !== 'CAUGHT' && insect.flightMode !== 'PERCHED') {
           const distNow = Math.hypot(state.snapLockX - insect.x, state.snapLockY - insect.y);
-          if (distNow < 68 && Math.random() < cfg.evadeChance * 0.45) {
+          if (distNow < 72 && Math.random() < cfg.evadeChance * 0.45) {
             insect.angle += (Math.random() < 0.5 ? 1 : -1) * (1.1 + Math.random() * 0.9);
             insect.speed = Math.max(insect.speed, 460 * cfg.speedMult);
             insect.vx = Math.cos(insect.angle) * insect.speed;
@@ -697,36 +864,34 @@
 
       function resolveSnapImpact() {
         const cfg = getCfg();
-        const isBoss = state.phase === 'BOSS_FIGHT';
+        const isBoss = state.phase === 'BOSS_FIGHT' || state.phase === 'SUPER_BOSS_FIGHT';
+        const isSuper = state.phase === 'SUPER_BOSS_FIGHT';
         const tipX = state.snapLockX, tipY = state.snapLockY;
         if (insect.flightMode === 'CAUGHT') return;
 
         const dist = Math.hypot(tipX - insect.x, tipY - insect.y);
         const coreR = cfg.coreRadius * insect.z + 2;
         const hitR = cfg.hitRadius * insect.z + 4;
+        let caughtNow = false;
 
         if (dist <= hitR) {
           if (insect.flightMode === 'PERCHED') {
-            state.perchAttempts++;
             const pct = Math.round(cfg.perchChance * 100);
             if (Math.random() < cfg.perchChance) {
-              state.perchCatches++;
-              if (isBoss) {
-                onBossCaught(`👑 KỲ TÍCH! GẮP BOSS KHI ĐẬU (${pct}%) +1500`, 1500);
-              } else {
-                onNormalCaught(`TRÚNG KHI ĐẬU! (${pct}%) +250`, 250, '#fbbf24');
-              }
+              caughtNow = true;
+              if (isSuper) onSuperBossCaught(`💀 HUYỀN THOẠI! GẮP ĐẬU (${pct}%) +5000`, 5000);
+              else if (isBoss) onBossCaught(`👑 KỲ TÍCH! GẮP BOSS ĐẬU (${pct}%) +1500`, 1500);
+              else onNormalCaught(`TRÚNG KHI ĐẬU! (${pct}%) +250`, 250, '#fbbf24');
             } else {
               state.streak = 0;
-              playClack(false);
+              if (!isSuper) playClack(false);
               if (isBoss) {
-                triggerBossEvasion(tipX, tipY + 25, `Boss né kịp! (Đậu ${pct}%)`);
+                triggerBossEvasion(tipX, tipY + 25, `Né kịp! (Đậu ${pct}%)`);
               } else {
                 playDodgeZip();
                 addBurst(insect.x, insect.y, '#e2d4c0', 10, 140);
-                addPopup(insect.x, insect.y - 24, `Né kịp! (Tỉ lệ đậu ${pct}%)`, '#f87171', 16);
-                insect.flightMode = 'DART';
-                insect.perchTarget = null;
+                addPopup(insect.x, insect.y - 24, `Né kịp! (Đậu ${pct}%)`, '#f87171', 16);
+                insect.flightMode = 'DART'; insect.perchTarget = null;
                 const away = Math.atan2(insect.y - (tipY + 35), insect.x - tipX) + (Math.random() - 0.5) * 1.1;
                 insect.angle = away; insect.speed = 600; insect.targetSpeed = 580;
                 insect.vx = Math.cos(away) * insect.speed; insect.vy = Math.sin(away) * insect.speed;
@@ -734,32 +899,27 @@
               }
             }
           } else {
-            // Flying catch
             const isCore = dist <= coreR;
-            const speedPen = (isBoss && insect.speed > 560) ? 0.84 : 1.0;
+            const speedPen = (isBoss && insect.speed > 560) ? 0.85 : 1.0;
             const prob = (isCore ? cfg.coreFlyChance : cfg.edgeFlyChance) * speedPen;
 
             if (Math.random() < prob) {
-              if (isBoss) {
-                onBossCaught(isCore ? '👑 TUYỆT KỸ! BẮT ĐƯỢC VUA RUỒI! +1000' : '👑 BẮT SÁT NÚT VUA RUỒI! +800', isCore ? 1000 : 800);
-              } else {
-                if (insect.speed >= 390) onNormalCaught('Gắp bay nhanh! +250', 250, '#38bdf8');
-                else if (insect.speed >= 170) onNormalCaught('Gắp chuẩn! +150', 150, '#86efac');
-                else onNormalCaught('Bắt được! +100', 100, '#fde68a');
-              }
+              caughtNow = true;
+              if (isSuper) onSuperBossCaught(`💀 THẦN ĐŨA! BẮT VUA RUỒI SIÊU KHÓ! +3000`, 3000);
+              else if (isBoss) onBossCaught(isCore ? '👑 TUYỆT KỸ! BẮT VUA RUỒI! +1000' : '👑 BẮT SÁT NÚT VUA RUỒI! +800', isCore ? 1000 : 800);
+              else if (insect.speed >= 390) onNormalCaught('Gắp bay nhanh! +250', 250, '#38bdf8');
+              else if (insect.speed >= 170) onNormalCaught('Gắp chuẩn! +150', 150, '#86efac');
+              else onNormalCaught('Bắt được! +100', 100, '#fde68a');
             } else {
               state.streak = 0;
-              playClack(false);
-              if (isBoss) {
-                triggerBossEvasion(tipX, tipY, isCore ? 'Vua Ruồi vùng thoát!' : 'Trượt mép đũa!');
-              } else {
-                addPopup(tipX, tipY - 18, 'Trượt mép đũa!', '#fdba74', 15);
-              }
+              if (!isSuper) playClack(false);
+              if (isBoss) triggerBossEvasion(tipX, tipY, isCore ? 'Vua Ruồi vùng thoát!' : 'Trượt mép đũa!');
+              else addPopup(tipX, tipY - 18, 'Trượt mép đũa!', '#fdba74', 15);
             }
           }
         } else {
-          playClack(false);
           state.streak = 0;
+          if (!isSuper) playClack(false);
           addBurst(tipX, tipY, 'rgba(255,235,205,0.55)', 5, 65);
           if (isBoss && dist < 50 && insect.flightMode !== 'PERCHED') {
             addPopup(tipX, tipY - 18, 'Chậm 1 nhịp!', '#fdba74', 14);
@@ -777,57 +937,101 @@
             }
           }
         }
+
+        // SUPER HARD RULE: Every snap that doesn't catch the Super Boss BREAKS the chopsticks & swaps in a new pair!
+        if (isSuper && !caughtNow) {
+          breakCurrentChopsticks(tipX, tipY);
+        }
+
         updateHUD();
       }
 
       function onNormalCaught(label, pts, color) {
-        state.normalCaught++;
-        state.streak++;
-        const bonus = state.streak >= 3 ? (state.streak - 2) * 25 : 0;
-        state.score += pts + bonus;
-        state.shakeTime = 0.14;
-        playClack(true, false);
+        state.normalCaught++; state.streak++;
+        state.score += pts + (state.streak >= 3 ? (state.streak - 2) * 25 : 0);
+        state.shakeTime = 0.14; playClack(true, false);
         addBurst(insect.x, insect.y, color, 15, 165);
-        const tag = state.normalCaught === TARGET_NORMAL_FLIES
-          ? `10/10! CHUẨN BỊ GẶP BOSS! 👑`
-          : `${label} (${state.normalCaught}/${TARGET_NORMAL_FLIES})`;
-        addPopup(insect.x, insect.y - 26, tag, state.normalCaught === TARGET_NORMAL_FLIES ? '#fde047' : color, 18);
-        insect.flightMode = 'CAUGHT';
-        insect.caughtTimer = state.normalCaught === TARGET_NORMAL_FLIES ? 0.9 : 0.55;
-        insect.speed = 0;
+        const isTenth = state.normalCaught === TARGET_NORMAL_FLIES;
+        addPopup(insect.x, insect.y - 26, isTenth ? '10/10! GẶP VUA RUỒI! 👑' : `${label} (${state.normalCaught}/${TARGET_NORMAL_FLIES})`, isTenth ? '#fde047' : color, 18);
+        insect.flightMode = 'CAUGHT'; insect.caughtTimer = isTenth ? 0.9 : 0.55; insect.speed = 0;
       }
 
       function onBossCaught(label, pts) {
-        state.score += pts;
-        state.shakeTime = 0.28;
-        playClack(true, true);
-        addBurst(insect.x, insect.y, '#fde047', 26, 230);
-        addBurst(insect.x, insect.y, '#38bdf8', 16, 175);
+        state.score += pts; state.shakeTime = 0.28; playClack(true, true);
+        addBurst(insect.x, insect.y, '#fde047', 26, 230); addBurst(insect.x, insect.y, '#38bdf8', 16, 175);
         addPopup(insect.x, insect.y - 34, label, '#fde047', 20);
-        insect.flightMode = 'CAUGHT';
-        insect.caughtTimer = 1.25;
-        insect.speed = 0;
+        insect.flightMode = 'CAUGHT'; insect.caughtTimer = 1.25; insect.speed = 0;
       }
 
-      function showVictory() {
-        state.phase = 'VICTORY';
+      function onSuperBossCaught(label, pts) {
+        state.superUsed++;
+        state.score += pts + (state.chopsticksLeft - 1) * 500;
+        state.shakeTime = 0.35; playClack(true, true);
+        addBurst(insect.x, insect.y, '#fde047', 30, 260);
+        addBurst(insect.x, insect.y, '#fb7185', 22, 220);
+        addBurst(insect.x, insect.y, '#34d399', 18, 185);
+        addPopup(insect.x, insect.y - 36, label, '#fef08a', 21);
+        insect.flightMode = 'CAUGHT'; insect.caughtTimer = 1.4; insect.speed = 0;
+      }
+
+      function showBossClearScreen() {
+        state.phase = 'BOSS_CLEAR';
         if (buzzGain && audioCtx) buzzGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
-        const totalCaught = state.normalCaught + 1;
-        const acc = state.attempts > 0 ? Math.round((totalCaught / state.attempts) * 100) : 0;
-        overlayTitle.textContent = '🏆 CHIẾN THẮNG! ĐÃ BẮT VUA RUỒI!';
-        overlayDesc.textContent = 'Tuyệt đỉnh kungfu dùng đũa! Bạn đã hạ gục 10 con ruồi thường và kẹp gọn Vua Ruồi đội vương miện ở mức khó!';
+        overlayTitle.textContent = '👑 ĐÃ BẮT ĐƯỢC VUA RUỒI! (MÀN 2)';
+        overlayDesc.textContent = 'Nhưng khoan đã... Vua Ruồi đang tích tụ nộ khí! Dám thử thách Màn 3 SIÊU KHÓ chỉ với 5 đôi đũa không?';
         overlayRules.innerHTML = `
-          <li><b>Tổng điểm:</b> <span class="highlight">${state.score}</span></li>
-          <li><b>Tổng thời gian:</b> ${state.elapsed.toFixed(1)} giây</li>
-          <li><b>Số lần kẹp ở màn Boss:</b> <span class="warn">${state.bossAttempts} lần</span></li>
-          <li><b>Độ chính xác chung:</b> ${acc}% (${totalCaught} trúng / ${state.attempts} lần kẹp)</li>
+          <li><b>Điểm hiện tại:</b> <span class="highlight">${state.score}</span> (Màn 2 kẹp ${state.bossAttempts} lần)</li>
+          <li><b>Luật Màn 3 (💀 SIÊU KHÓ):</b> Chỉ có đúng <span class="warn">5 lần gắp (5 đôi đũa)</span>!</li>
+          <li>Mỗi lần gắp hụt sẽ <span class="warn">gãy tan đôi đũa</span> và tự đổi sang đôi đũa mới (Tre → Gỗ Mun → Sứ → Ngọc Bích → Đũa Vàng). Hết 5 đôi là thua!</li>
         `;
         overlayBtns.innerHTML = `
-          <button id="replayAllBtn" class="primary" style="padding:10px 20px;font-size:14px;">🔄 Chơi lại từ đầu</button>
-          <button id="rematchBossBtn" class="boss-btn" style="padding:10px 20px;font-size:14px;">👑 Đấu lại Boss</button>
+          <button id="goSuperBtn" class="super-btn" style="padding:10px 22px;font-size:14px;">💀 Vào Màn Siêu Khó (5 Đũa)!</button>
+          <button id="replayAllBtn" class="primary" style="padding:9px 16px;font-size:13px;">🔄 Chơi lại Màn 1</button>
         `;
+        document.getElementById('goSuperBtn').addEventListener('click', () => enterBossCutscene(true));
         document.getElementById('replayAllBtn').addEventListener('click', startNewGame);
-        document.getElementById('rematchBossBtn').addEventListener('click', enterBossCutscene);
+        overlay.classList.remove('hidden');
+        updateHUD();
+      }
+
+      function showSuperLoseScreen() {
+        state.phase = 'SUPER_LOSE';
+        if (buzzGain && audioCtx) buzzGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
+        overlayTitle.textContent = '💥 GÃY SẠCH 5 ĐÔI ĐŨA! THẤT BẠI!';
+        overlayDesc.textContent = 'Cả 5 đôi đũa từ Tre đến Đũa Vàng đều đã gãy tan tành — Vua Ruồi Thức Tỉnh vẫn cười khẩy bay thoát!';
+        overlayRules.innerHTML = `
+          <li><b>Đũa đã gãy:</b> <span class="warn">💥💥💥💥💥 (5 / 5 đôi)</span></li>
+          <li><b>Điểm hiện tại:</b> <span class="highlight">${state.score}</span></li>
+          <li><i>Mẹo:</i> Đón đầu hướng bay khi nó vừa giảm tốc, đừng đưa đũa lại quá nhanh kẻo nó cảm biến né!</li>
+        `;
+        overlayBtns.innerHTML = `
+          <button id="retrySuperBtn" class="super-btn" style="padding:10px 22px;font-size:14px;">🔥 Thử lại Màn Siêu Khó (5 Đũa mới)</button>
+          <button id="replayAllBtn" class="primary" style="padding:9px 16px;font-size:13px;">🔄 Chơi lại từ Màn 1</button>
+        `;
+        document.getElementById('retrySuperBtn').addEventListener('click', () => enterBossCutscene(true));
+        document.getElementById('replayAllBtn').addEventListener('click', startNewGame);
+        overlay.classList.remove('hidden');
+        updateHUD();
+      }
+
+      function showSuperVictoryScreen() {
+        state.phase = 'SUPER_VICTORY';
+        if (buzzGain && audioCtx) buzzGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
+        const winStick = CHOPSTICK_STYLES[state.chopstickStyleIdx]?.name || 'Đũa Thần';
+        overlayTitle.textContent = '🏆 HUYỀN THOẠI ĐŨA THẦN! PHÁ ĐẢO!';
+        overlayDesc.textContent = `Không thể tin nổi! Bạn đã kẹp gọn Vua Ruồi Thức Tỉnh ở Màn Siêu Khó bằng đôi ${winStick}!`;
+        overlayRules.innerHTML = `
+          <li><b>Tổng điểm kỷ lục:</b> <span class="highlight">${state.score}</span></li>
+          <li><b>Số đôi đũa đã dùng ở Màn Siêu Khó:</b> <span class="highlight">${state.superUsed} / ${MAX_SUPER_CHOPSTICKS} đôi</span></li>
+          <li><b>Đôi đũa lập công:</b> ${winStick}</li>
+          <li><b>Tổng thời gian:</b> ${state.elapsed.toFixed(1)} giây</li>
+        `;
+        overlayBtns.innerHTML = `
+          <button id="retrySuperBtn" class="super-btn" style="padding:10px 20px;font-size:14px;">💀 Đấu lại Màn Siêu Khó</button>
+          <button id="replayAllBtn" class="primary" style="padding:10px 20px;font-size:14px;">🔄 Chơi lại từ đầu</button>
+        `;
+        document.getElementById('retrySuperBtn').addEventListener('click', () => enterBossCutscene(true));
+        document.getElementById('replayAllBtn').addEventListener('click', startNewGame);
         overlay.classList.remove('hidden');
         updateHUD();
       }
@@ -839,8 +1043,12 @@
         state.score = 0;
         state.attempts = 0;
         state.bossAttempts = 0;
-        state.perchAttempts = 0;
-        state.perchCatches = 0;
+        state.superUsed = 0;
+        state.chopsticksLeft = MAX_SUPER_CHOPSTICKS;
+        state.chopstickStyleIdx = 0;
+        state.swapPhase = 'READY';
+        state.swapSlide = 0;
+        state.brokenPieces = [];
         state.streak = 0;
         state.elapsed = 0;
         state.particles = [];
@@ -863,8 +1071,10 @@
       canvas.addEventListener('pointermove', e => setAimFromClient(e.clientX, e.clientY));
       canvas.addEventListener('pointerdown', e => {
         setAimFromClient(e.clientX, e.clientY);
-        if (state.phase === 'NORMAL') {
-          state.smoothAimX = state.aimX; state.smoothAimY = state.aimY;
+        // On touchscreens (mobile phones) or Normal mode, aim snaps cleanly to finger tap!
+        if (e.pointerType === 'touch' || state.phase === 'NORMAL') {
+          state.smoothAimX = state.aimX;
+          state.smoothAimY = state.aimY;
         }
         beginSnap();
       });
@@ -872,9 +1082,9 @@
       window.addEventListener('keydown', e => {
         if (e.code === 'Space') {
           e.preventDefault();
-          if (state.phase === 'BOSS_INTRO' && state.cutsceneTimer > 0.65) {
-            startBossFight();
-          } else if (state.phase === 'NORMAL' || state.phase === 'BOSS_FIGHT') {
+          if ((state.phase === 'BOSS_INTRO' || state.phase === 'SUPER_BOSS_INTRO') && state.cutsceneTimer > 0.65) {
+            startBossFightFromCutscene();
+          } else if (state.phase === 'NORMAL' || state.phase === 'BOSS_FIGHT' || state.phase === 'SUPER_BOSS_FIGHT') {
             beginSnap();
           }
         } else if (e.key === 'm' || e.key === 'M') {
@@ -884,22 +1094,22 @@
 
       function toggleSound() {
         soundEnabled = !soundEnabled;
-        soundBtn.textContent = soundEnabled ? '🔊 Âm thanh' : '🔇 Tắt tiếng';
+        soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
         if (!soundEnabled && buzzGain && audioCtx) buzzGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.03);
       }
 
       soundBtn.addEventListener('click', toggleSound);
       startBtn.addEventListener('click', startNewGame);
       restartBtn.addEventListener('click', startNewGame);
-      fightBossBtn.addEventListener('click', startBossFight);
+      fightBossBtn.addEventListener('click', startBossFightFromCutscene);
 
       // --- Update Loop ---
       function update(dt) {
         state.t += dt;
         const cfg = getCfg();
 
-        const swayX = Math.sin(state.t * 2.4) * cfg.sway;
-        const swayY = Math.cos(state.t * 2.9) * cfg.sway;
+        const swayX = Math.sin(state.t * 2.5) * cfg.sway;
+        const swayY = Math.cos(state.t * 3.0) * cfg.sway;
         state.prevAimX = state.smoothAimX;
         state.prevAimY = state.smoothAimY;
 
@@ -914,6 +1124,49 @@
 
         if (state.snapCooldown > 0) state.snapCooldown = Math.max(0, state.snapCooldown - dt);
         if (state.shakeTime > 0) state.shakeTime = Math.max(0, state.shakeTime - dt);
+
+        // Update flying broken chopstick halves (gravity + spin!)
+        for (let i = state.brokenPieces.length - 1; i >= 0; i--) {
+          const bp = state.brokenPieces[i];
+          bp.x += bp.vx * dt;
+          bp.y += bp.vy * dt;
+          bp.vy += 920 * dt;
+          bp.angle += bp.vAngle * dt;
+          bp.life -= dt * 1.15;
+          if (bp.life <= 0) state.brokenPieces.splice(i, 1);
+        }
+
+        // Chopstick break & swap animation state machine
+        if (state.swapPhase === 'BROKEN') {
+          state.swapTimer -= dt;
+          state.swapSlide = Math.min(1, (0.30 - Math.max(0, state.swapTimer)) / 0.30);
+          if (state.swapTimer <= 0) {
+            state.chopstickStyleIdx = Math.min(CHOPSTICK_STYLES.length - 1, MAX_SUPER_CHOPSTICKS - state.chopsticksLeft);
+            state.swapPhase = 'SWAPPING';
+            state.swapTimer = 0.36;
+            state.swapSlide = 1.0;
+            playSwapWhoosh();
+            const nextStyle = CHOPSTICK_STYLES[state.chopstickStyleIdx];
+            addPopup(W * 0.65, H - 95, `🥢 Đổi sang: ${nextStyle.name}!`, nextStyle.highlight, 17);
+            updateHUD();
+          }
+        } else if (state.swapPhase === 'SWAPPING') {
+          state.swapTimer -= dt;
+          const p = Math.max(0, state.swapTimer) / 0.36;
+          state.swapSlide = p * p; // smooth cubic-like ease in
+          if (state.swapTimer <= 0) {
+            state.swapSlide = 0;
+            state.swapPhase = 'READY';
+            updateHUD();
+          }
+        } else if (state.swapPhase === 'OUT_OF_STICKS') {
+          state.swapTimer -= dt;
+          state.swapSlide = Math.min(1, (0.85 - Math.max(0, state.swapTimer)) / 0.35);
+          if (state.swapTimer <= 0) {
+            showSuperLoseScreen();
+            return;
+          }
+        }
 
         if (state.snapPhase === 'CLOSING') {
           state.snapTimer -= dt;
@@ -938,42 +1191,41 @@
           if (p.life <= 0) state.particles.splice(i, 1);
         }
         for (let i = state.popups.length - 1; i >= 0; i--) {
-          const pop = state.popups[i]; pop.y += pop.vy * dt; pop.vy *= 0.96; pop.life -= dt * 0.85;
+          const pop = state.popups[i]; pop.y += pop.vy * dt; pop.vy *= 0.96; pop.life -= dt * 0.84;
           if (pop.life <= 0) state.popups.splice(i, 1);
         }
 
-        if (state.phase === 'BOSS_INTRO') {
+        if (state.phase === 'BOSS_INTRO' || state.phase === 'SUPER_BOSS_INTRO') {
           state.cutsceneTimer += dt;
-          insect.wingPhase += dt * 5;
+          insect.wingPhase += dt * (state.phase === 'SUPER_BOSS_INTRO' ? 12 : 5);
           if (buzzGain && audioCtx) buzzGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
           return;
         }
 
-        if (state.phase !== 'NORMAL' && state.phase !== 'BOSS_FIGHT') {
+        if (state.phase !== 'NORMAL' && state.phase !== 'BOSS_FIGHT' && state.phase !== 'SUPER_BOSS_FIGHT') {
           if (buzzGain && audioCtx) buzzGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
           return;
         }
 
         state.elapsed += dt;
-        const isBoss = state.phase === 'BOSS_FIGHT';
+        const isBoss = state.phase === 'BOSS_FIGHT' || state.phase === 'SUPER_BOSS_FIGHT';
+        const isSuper = state.phase === 'SUPER_BOSS_FIGHT';
 
         if (insect.evadeCooldown > 0) insect.evadeCooldown = Math.max(0, insect.evadeCooldown - dt);
 
-        // Hard-mode proximity evasion ONLY during Boss Fight!
-        if (isBoss && insect.flightMode !== 'CAUGHT' && insect.evadeCooldown <= 0) {
+        if (isBoss && insect.flightMode !== 'CAUGHT' && insect.evadeCooldown <= 0 && state.swapPhase === 'READY') {
           const distTips = Math.hypot(state.smoothAimX - insect.x, state.smoothAimY - insect.y);
           if (insect.flightMode === 'PERCHED') {
             if (distTips < cfg.evadeDist * 0.95 && state.aimSpeed > cfg.perchSpookSpeed) {
-              triggerBossEvasion(state.smoothAimX, state.smoothAimY, 'Đưa đũa nhanh quá! Boss bay mất!');
+              triggerBossEvasion(state.smoothAimX, state.smoothAimY, 'Đưa đũa nhanh quá!');
             }
-          } else if (distTips < cfg.evadeDist && state.aimSpeed > 150) {
+          } else if (distTips < cfg.evadeDist && state.aimSpeed > 145) {
             if (Math.random() < cfg.evadeChance * dt * 8.5) {
               triggerBossEvasion(state.smoothAimX, state.smoothAimY, '');
             }
           }
         }
 
-        // Insect movement
         if (insect.flightMode === 'CAUGHT') {
           insect.x = state.smoothAimX;
           insect.y = state.smoothAimY;
@@ -982,15 +1234,10 @@
           insect.caughtTimer -= dt;
           if (insect.caughtTimer <= 0) {
             state.snapPhase = 'OPENING';
-            if (isBoss) {
-              showVictory();
-              return;
-            } else if (state.normalCaught >= TARGET_NORMAL_FLIES) {
-              enterBossCutscene();
-              return;
-            } else {
-              spawnNormalFly();
-            }
+            if (isSuper) { showSuperVictoryScreen(); return; }
+            else if (isBoss) { showBossClearScreen(); return; }
+            else if (state.normalCaught >= TARGET_NORMAL_FLIES) { enterBossCutscene(false); return; }
+            else spawnNormalFly();
           }
         } else if (insect.flightMode === 'PERCHED') {
           insect.wingPhase += dt * 4;
@@ -1003,11 +1250,10 @@
           }
         } else if (insect.flightMode === 'APPROACH' && insect.perchTarget) {
           const t = insect.perchTarget, dx = t.x - insect.x, dy = t.y - insect.y, dist = Math.hypot(dx, dy);
-          if (isBoss && dist < 44 && dist > 18 && Math.random() < 0.045) {
-            // Boss fake-out landing!
+          if (isBoss && dist < 44 && dist > 18 && Math.random() < (isSuper ? 0.07 : 0.045)) {
             insect.perchTarget = null; insect.flightMode = 'DART';
             insect.angle = -Math.PI * 0.5 + (Math.random() - 0.5) * 1.5;
-            insect.targetSpeed = 540 * cfg.speedMult; insect.modeTimer = 0.42;
+            insect.targetSpeed = 560 * cfg.speedMult; insect.modeTimer = 0.4;
           } else if (dist < 10) {
             insect.x = t.x; insect.y = t.y; insect.z = t.z; insect.speed = 0;
             insect.flightMode = 'PERCHED';
@@ -1016,60 +1262,58 @@
             let diff = Math.atan2(dy, dx) - insect.angle;
             while (diff > Math.PI) diff -= Math.PI * 2; while (diff < -Math.PI) diff += Math.PI * 2;
             insect.angle += diff * Math.min(1, dt * 8.5) + Math.sin(state.t * 15) * dt * 1.2;
-            const sp = Math.max(60, Math.min(250 * cfg.speedMult, dist * 2.4));
+            const sp = Math.max(60, Math.min(260 * cfg.speedMult, dist * 2.5));
             insect.speed += (sp - insect.speed) * Math.min(1, dt * 6.5);
             insect.x += Math.cos(insect.angle) * insect.speed * dt;
             insect.y += Math.sin(insect.angle) * insect.speed * dt;
             insect.z += (t.z - insect.z) * Math.min(1, dt * 3);
-            insect.wingPhase += dt * 68;
+            insect.wingPhase += dt * 70;
             insect.modeTimer -= dt;
             if (insect.modeTimer <= 0) chooseNextFlightMode(true);
           }
         } else {
           insect.modeTimer -= dt;
           if (insect.modeTimer <= 0) chooseNextFlightMode(false);
-
           insect.turnTimer -= dt;
           if (insect.turnTimer <= 0) {
             if (insect.flightMode === 'HOVER') {
-              insect.turnRate = (Math.random() - 0.5) * (isBoss ? 14 : 9);
-              insect.turnTimer = 0.06 + Math.random() * 0.14;
+              insect.turnRate = (Math.random() - 0.5) * (isSuper ? 18 : isBoss ? 14 : 9);
+              insect.turnTimer = 0.05 + Math.random() * 0.13;
               insect.targetSpeed = 38 + Math.random() * 68;
             } else if (insect.flightMode === 'DART') {
-              insect.turnRate = (Math.random() - 0.5) * (isBoss ? 18 : 13);
-              insect.turnTimer = 0.05 + Math.random() * 0.12;
-              if (Math.random() < (isBoss ? 0.58 : 0.42)) {
-                insect.angle += (Math.random() < 0.5 ? 1 : -1) * (0.8 + Math.random() * 1.3);
+              insect.turnRate = (Math.random() - 0.5) * (isSuper ? 22 : isBoss ? 18 : 13);
+              insect.turnTimer = 0.04 + Math.random() * 0.11;
+              if (Math.random() < (isSuper ? 0.68 : isBoss ? 0.58 : 0.42)) {
+                insect.angle += (Math.random() < 0.5 ? 1 : -1) * (0.85 + Math.random() * 1.4);
               }
             } else {
-              insect.turnRate = (Math.random() - 0.5) * (isBoss ? 10.5 : 7.5);
-              insect.turnTimer = 0.09 + Math.random() * 0.22;
+              insect.turnRate = (Math.random() - 0.5) * (isSuper ? 14 : isBoss ? 10.5 : 7.5);
+              insect.turnTimer = 0.08 + Math.random() * 0.2;
               insect.targetSpeed = (130 + Math.random() * 240) * cfg.speedMult;
             }
           }
-
-          const accel = insect.flightMode === 'DART' ? (isBoss ? 14 : 10) : (isBoss ? 6.5 : 4.5);
+          const accel = insect.flightMode === 'DART' ? (isSuper ? 16 : isBoss ? 14 : 10) : (isBoss ? 6.8 : 4.5);
           insect.speed += (insect.targetSpeed - insect.speed) * Math.min(1, dt * accel);
-          const chaos = Math.sin(state.t * (isBoss ? 22 : 16) + insect.jitterSeed) * (isBoss ? 3.0 : 2.1)
-                      + Math.cos(state.t * (isBoss ? 36 : 27) + insect.jitterSeed * 0.5) * (isBoss ? 2.0 : 1.3);
+          const chaos = Math.sin(state.t * (isSuper ? 26 : isBoss ? 22 : 16) + insect.jitterSeed) * (isSuper ? 3.8 : isBoss ? 3.0 : 2.1)
+                      + Math.cos(state.t * (isSuper ? 42 : isBoss ? 36 : 27) + insect.jitterSeed * 0.5) * (isSuper ? 2.6 : isBoss ? 2.0 : 1.3);
           insect.angle += (insect.turnRate + chaos) * dt;
 
           if (insect.x < 64 || insect.x > W - 64 || insect.y < 54 || insect.y > H - 82) {
             let diff = Math.atan2(H * 0.45 - insect.y, W * 0.5 - insect.x) - insect.angle;
             while (diff > Math.PI) diff -= Math.PI * 2; while (diff < -Math.PI) diff += Math.PI * 2;
-            insect.angle += diff * Math.min(1, dt * 10);
+            insect.angle += diff * Math.min(1, dt * 10.5);
           }
 
           insect.vx = Math.cos(insect.angle) * insect.speed;
           insect.vy = Math.sin(insect.angle) * insect.speed;
           insect.x = Math.max(24, Math.min(W - 24, insect.x + insect.vx * dt));
           insect.y = Math.max(24, Math.min(H - 34, insect.y + insect.vy * dt));
-          const tz = 0.64 + (insect.y / H) * 0.42 + Math.sin(state.t * 2.8) * 0.09;
+          const tz = 0.62 + (insect.y / H) * 0.44 + Math.sin(state.t * 3.0) * 0.09;
           insect.z += (tz - insect.z) * Math.min(1, dt * 3);
-          insect.wingPhase += dt * (60 + insect.speed * 0.15);
+          insect.wingPhase += dt * (62 + insect.speed * 0.16);
 
-          state.trail.push({ x: insect.x, y: insect.y, speed: insect.speed, alpha: 0.55 });
-          if (state.trail.length > 16) state.trail.shift();
+          state.trail.push({ x: insect.x, y: insect.y, speed: insect.speed, alpha: 0.58 });
+          if (state.trail.length > 18) state.trail.shift();
         }
 
         for (let i = state.trail.length - 1; i >= 0; i--) {
@@ -1077,20 +1321,18 @@
           if (state.trail[i].alpha <= 0) state.trail.splice(i, 1);
         }
 
-        // Audio buzz
         if (buzzGain && buzzOsc && audioCtx) {
           const now = audioCtx.currentTime;
           if (!soundEnabled || insect.flightMode === 'PERCHED' || insect.flightMode === 'CAUGHT') {
             buzzGain.gain.setTargetAtTime(0, now, 0.04);
           } else {
-            const baseFreq = isBoss ? 135 : 180; // Boss has deeper, heavier buzz!
-            const speedFreq = baseFreq + (insect.speed / 820) * (isBoss ? 165 : 135);
-            const vol = Math.min(0.06, (isBoss ? 0.022 : 0.015) + insect.z * 0.024);
+            const baseFreq = isSuper ? 115 : isBoss ? 135 : 180;
+            const speedFreq = baseFreq + (insect.speed / 820) * (isSuper ? 210 : isBoss ? 165 : 135);
+            const vol = Math.min(0.065, (isSuper ? 0.026 : isBoss ? 0.022 : 0.015) + insect.z * 0.024);
             buzzOsc.frequency.setTargetAtTime(speedFreq, now, 0.05);
             buzzGain.gain.setTargetAtTime(vol, now, 0.05);
           }
         }
-
         updateHUD();
       }
 
@@ -1098,84 +1340,111 @@
       function drawScene() {
         ctx.save();
         if (state.shakeTime > 0) {
-          const mag = state.shakeTime * 28;
+          const mag = state.shakeTime * 30;
           ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
         }
 
-        const isBossStage = state.phase === 'BOSS_INTRO' || state.phase === 'BOSS_FIGHT' || (state.phase === 'VICTORY' && insect.isBoss);
+        const bossBg = isAnyBossPhase();
+        const superBg = isSuperPhase();
 
-        // Dramatic slow camera zoom during Boss Intro cutscene!
-        if (state.phase === 'BOSS_INTRO') {
+        if (state.phase === 'BOSS_INTRO' || state.phase === 'SUPER_BOSS_INTRO') {
           const zoom = 1 + Math.min(1, state.cutsceneTimer / 1.4) * 0.18;
           ctx.translate(POOP_THRONE.x, POOP_THRONE.y + 18);
           ctx.scale(zoom, zoom);
           ctx.translate(-POOP_THRONE.x, -(POOP_THRONE.y + 18));
         }
 
-        if (isBossStage) {
-          drawBossArenaBackground();
-        } else {
-          drawDiningRoomBackground();
-        }
+        if (bossBg) drawBossArenaBackground(superBg);
+        else drawDiningRoomBackground();
 
-        // Insect Shadow
-        drawInsectShadow(isBossStage);
+        drawInsectShadow(bossBg);
 
-        // Fast-flight motion trail (golden royal trail for Boss!)
         if (state.trail.length > 1 && insect.flightMode !== 'PERCHED' && insect.flightMode !== 'CAUGHT') {
           for (let i = 1; i < state.trail.length; i++) {
             const p0 = state.trail[i - 1], p1 = state.trail[i];
             if (p1.speed < 250) continue;
-            ctx.strokeStyle = insect.isBoss
-              ? `rgba(250, 204, 21, ${Math.max(0, p1.alpha * 0.55)})`
-              : `rgba(40, 30, 20, ${Math.max(0, p1.alpha * 0.35)})`;
-            ctx.lineWidth = insect.isBoss ? 2.4 : 1.5;
+            ctx.strokeStyle = insect.isSuper
+              ? `rgba(251, 113, 133, ${Math.max(0, p1.alpha * 0.65)})`
+              : insect.isBoss
+                ? `rgba(250, 204, 21, ${Math.max(0, p1.alpha * 0.55)})`
+                : `rgba(40, 30, 20, ${Math.max(0, p1.alpha * 0.35)})`;
+            ctx.lineWidth = insect.isSuper ? 2.8 : insect.isBoss ? 2.4 : 1.5;
             ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
           }
         }
 
-        // Draw Fly / Boss Fly
         if (insect.flightMode !== 'CAUGHT') {
-          drawFly(insect.x, insect.y, insect.z, insect.isBoss);
+          drawFly(insect.x, insect.y, insect.z, insect.isBoss, insect.isSuper);
         }
 
-        // Spotlight vignette in Boss Intro
-        if (state.phase === 'BOSS_INTRO') {
+        if (state.phase === 'BOSS_INTRO' || state.phase === 'SUPER_BOSS_INTRO') {
           const vig = ctx.createRadialGradient(POOP_THRONE.x, POOP_THRONE.y + 10, 90, POOP_THRONE.x, POOP_THRONE.y + 10, 480);
           vig.addColorStop(0, 'rgba(0,0,0,0)');
-          vig.addColorStop(1, 'rgba(10, 6, 2, 0.58)');
-          ctx.fillStyle = vig;
-          ctx.fillRect(0, 0, W, H);
+          vig.addColorStop(1, superBg ? 'rgba(28, 4, 20, 0.68)' : 'rgba(10, 6, 2, 0.58)');
+          ctx.fillStyle = vig; ctx.fillRect(0, 0, W, H);
         }
 
-        // Reticle & Chopsticks (hidden during Boss Intro cutscene so the focus is pure comedy/drama!)
-        if (state.phase !== 'BOSS_INTRO') {
+        // Flying broken chopstick halves!
+        for (const bp of state.brokenPieces) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, bp.life * 1.4));
+          ctx.translate(bp.x, bp.y);
+          ctx.rotate(bp.angle);
+          const g = ctx.createLinearGradient(0, -8, 0, 8);
+          g.addColorStop(0, bp.colorLight); g.addColorStop(1, bp.colorDark);
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.moveTo(0, -8); ctx.lineTo(bp.len, -3.5); ctx.lineTo(bp.len, 3.5); ctx.lineTo(0, 8);
+          // jagged splintered break end
+          ctx.lineTo(-10, 3); ctx.lineTo(-4, 0); ctx.lineTo(-11, -4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        if (state.phase !== 'BOSS_INTRO' && state.phase !== 'SUPER_BOSS_INTRO') {
           drawReticle();
           drawChopsticks();
         }
 
-        // Particles
+        // On-canvas chopstick banner during Super Boss Fight
+        if (state.phase === 'SUPER_BOSS_FIGHT') {
+          const style = CHOPSTICK_STYLES[state.chopstickStyleIdx] || CHOPSTICK_STYLES[0];
+          ctx.save();
+          ctx.fillStyle = 'rgba(20, 8, 16, 0.78)';
+          ctx.strokeStyle = state.chopsticksLeft <= 1 ? '#fb7185' : 'rgba(251, 191, 36, 0.65)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.roundRect(14, 14, 275, 42, 10);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fef08a';
+          ctx.font = 'bold 13px "Segoe UI", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(`ĐŨA CÒN: ${renderChopstickIcons()}`, 24, 32);
+          ctx.fillStyle = style.highlight;
+          ctx.font = '600 11.5px "Segoe UI", sans-serif';
+          ctx.fillText(`Đang dùng: ${style.name}`, 24, 48);
+          ctx.restore();
+        }
+
         for (const p of state.particles) {
           ctx.globalAlpha = Math.max(0, p.life * 1.4); ctx.fillStyle = p.color;
           ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
         }
         ctx.globalAlpha = 1;
 
-        // Floating popups
         ctx.textAlign = 'center';
         for (const pop of state.popups) {
           ctx.globalAlpha = Math.min(1, pop.life * 1.5);
           ctx.font = `800 ${pop.size}px 'Segoe UI', sans-serif`;
-          ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(20, 12, 6, 0.88)';
+          ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(20, 12, 6, 0.9)';
           ctx.strokeText(pop.text, pop.x, pop.y);
           ctx.fillStyle = pop.color; ctx.fillText(pop.text, pop.x, pop.y);
         }
         ctx.globalAlpha = 1;
-
         ctx.restore();
       }
 
-      // --- Stage 1 Background: Sunlit Dining Room ---
       function drawDiningRoomBackground() {
         const wallGrad = ctx.createLinearGradient(0, 0, 0, 290);
         wallGrad.addColorStop(0, '#ead9bd'); wallGrad.addColorStop(1, '#cfb38c');
@@ -1212,156 +1481,112 @@
           const bx = W * 0.5 + i * 165, t = (tableTopY - vpY) / (H - vpY), tx = vpX + (bx - vpX) * t;
           ctx.beginPath(); ctx.moveTo(tx, tableTopY); ctx.lineTo(bx, H); ctx.stroke();
         }
-
-        drawRiceBowl(235, 368);
-        drawDippingPlate(486, 405);
-        drawTeapot(740, 355);
-        drawTeacup(642, 402);
+        drawRiceBowl(235, 368); drawDippingPlate(486, 405); drawTeapot(740, 355); drawTeacup(642, 402);
       }
 
-      // --- Stage 2 Background: Boss Courtyard + Royal Poop Throne! ---
-      function drawBossArenaBackground() {
-        // Dramatic sunset / twilight sky
+      function drawBossArenaBackground(isSuper) {
         const skyGrad = ctx.createLinearGradient(0, 0, 0, 260);
-        skyGrad.addColorStop(0, '#3b1d2e');
-        skyGrad.addColorStop(0.55, '#8c3b2b');
-        skyGrad.addColorStop(1, '#d97736');
-        ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, W, 265);
+        if (isSuper) {
+          skyGrad.addColorStop(0, '#12051c');
+          skyGrad.addColorStop(0.55, '#4c0d29');
+          skyGrad.addColorStop(1, '#991b1b');
+        } else {
+          skyGrad.addColorStop(0, '#3b1d2e');
+          skyGrad.addColorStop(0.55, '#8c3b2b');
+          skyGrad.addColorStop(1, '#d97736');
+        }
+        ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, W, 265);
 
-        // Glowing setting sun behind fence
-        const sunGrad = ctx.createRadialGradient(W * 0.5, 220, 15, W * 0.5, 220, 210);
-        sunGrad.addColorStop(0, 'rgba(254, 240, 138, 0.75)');
-        sunGrad.addColorStop(0.45, 'rgba(251, 146, 60, 0.32)');
-        sunGrad.addColorStop(1, 'rgba(251, 146, 60, 0)');
-        ctx.fillStyle = sunGrad;
-        ctx.fillRect(0, 0, W, 320);
+        // Blood-moon / setting sun behind fence
+        const sunGrad = ctx.createRadialGradient(W * 0.5, 210, 15, W * 0.5, 210, 220);
+        if (isSuper) {
+          sunGrad.addColorStop(0, 'rgba(251, 113, 133, 0.72)');
+          sunGrad.addColorStop(0.45, 'rgba(220, 38, 38, 0.28)');
+          sunGrad.addColorStop(1, 'rgba(220, 38, 38, 0)');
+        } else {
+          sunGrad.addColorStop(0, 'rgba(254, 240, 138, 0.75)');
+          sunGrad.addColorStop(0.45, 'rgba(251, 146, 60, 0.32)');
+          sunGrad.addColorStop(1, 'rgba(251, 146, 60, 0)');
+        }
+        ctx.fillStyle = sunGrad; ctx.fillRect(0, 0, W, 320);
 
-        // Rustic wooden/bamboo fence across background
+        // Occasional distant lightning flash in Super Boss stage!
+        if (isSuper && Math.sin(state.t * 7.3) > 0.96) {
+          ctx.fillStyle = 'rgba(255, 240, 245, 0.14)';
+          ctx.fillRect(0, 0, W, 265);
+        }
+
         for (let x = 10; x < W; x += 48) {
-          ctx.fillStyle = (x % 96 === 10) ? '#5a3a22' : '#4a2f1b';
+          ctx.fillStyle = (x % 96 === 10) ? (isSuper ? '#3c231c' : '#5a3a22') : (isSuper ? '#2e1a15' : '#4a2f1b');
           ctx.fillRect(x, 128, 38, 145);
-          ctx.fillStyle = '#6f482b';
+          ctx.fillStyle = isSuper ? '#4e2e24' : '#6f482b';
           ctx.fillRect(x + 4, 128, 6, 145);
         }
-        ctx.fillStyle = '#3c2414';
-        ctx.fillRect(0, 165, W, 12);
-        ctx.fillRect(0, 232, W, 14);
+        ctx.fillStyle = '#29170c'; ctx.fillRect(0, 165, W, 12); ctx.fillRect(0, 232, W, 14);
 
-        // Ground / Courtyard dirt & grass
         const groundGrad = ctx.createLinearGradient(0, 265, 0, H);
-        groundGrad.addColorStop(0, '#5a462c');
-        groundGrad.addColorStop(0.45, '#463520');
-        groundGrad.addColorStop(1, '#2b1f11');
-        ctx.fillStyle = groundGrad;
-        ctx.fillRect(0, 265, W, H - 265);
+        groundGrad.addColorStop(0, isSuper ? '#402c20' : '#5a462c');
+        groundGrad.addColorStop(0.45, isSuper ? '#301f16' : '#463520');
+        groundGrad.addColorStop(1, '#1c120b');
+        ctx.fillStyle = groundGrad; ctx.fillRect(0, 265, W, H - 265);
 
-        // Grass tufts along fence base
-        ctx.fillStyle = '#3f5e2a';
-        for (let x = 20; x < W; x += 65) {
-          ctx.beginPath();
-          ctx.ellipse(x, 270, 42, 11, 0, 0, Math.PI * 2);
-          ctx.fill();
-        }
+        ctx.fillStyle = isSuper ? '#2d401e' : '#3f5e2a';
+        for (let x = 20; x < W; x += 65) { ctx.beginPath(); ctx.ellipse(x, 270, 42, 11, 0, 0, Math.PI * 2); ctx.fill(); }
 
-        // Side prop 1: Wooden Crate (left perchable)
-        ctx.fillStyle = 'rgba(15, 8, 2, 0.42)';
-        ctx.beginPath(); ctx.ellipse(215, 428, 72, 18, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#6e4726'; ctx.fillRect(158, 368, 114, 58);
-        ctx.fillStyle = '#8a5b32'; ctx.fillRect(154, 360, 122, 12);
+        ctx.fillStyle = 'rgba(15, 8, 2, 0.42)'; ctx.beginPath(); ctx.ellipse(215, 428, 72, 18, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#6e4726'; ctx.fillRect(158, 368, 114, 58); ctx.fillStyle = '#8a5b32'; ctx.fillRect(154, 360, 122, 12);
         ctx.strokeStyle = '#472c15'; ctx.lineWidth = 3; ctx.strokeRect(158, 368, 114, 58);
-        ctx.beginPath(); ctx.moveTo(158, 397); ctx.lineTo(272, 397); ctx.stroke();
 
-        // Side prop 2: Flat Stone Rock (right perchable)
-        ctx.fillStyle = 'rgba(15, 8, 2, 0.4)';
-        ctx.beginPath(); ctx.ellipse(760, 404, 68, 18, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(15, 8, 2, 0.4)'; ctx.beginPath(); ctx.ellipse(760, 404, 68, 18, 0, 0, Math.PI * 2); ctx.fill();
         const rockG = ctx.createRadialGradient(745, 365, 10, 755, 382, 62);
         rockG.addColorStop(0, '#8d867c'); rockG.addColorStop(1, '#4c463f');
-        ctx.fillStyle = rockG;
-        ctx.beginPath();
-        ctx.ellipse(755, 382, 58, 28, -0.05, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillStyle = rockG; ctx.beginPath(); ctx.ellipse(755, 382, 58, 28, -0.05, 0, Math.PI * 2); ctx.fill();
 
-        // CENTERPIECE: THE ROYAL POOP MOUND (Bãi phân hoàng gia!)
-        drawRoyalPoop(POOP_THRONE.x, POOP_THRONE.y + 82);
+        drawRoyalPoop(POOP_THRONE.x, POOP_THRONE.y + 82, isSuper);
       }
 
-      function drawRoyalPoop(cx, baseY) {
-        // Dramatic golden-green spotlight glow underneath the throne!
-        const aura = ctx.createRadialGradient(cx, baseY - 26, 20, cx, baseY - 26, 155);
-        aura.addColorStop(0, 'rgba(163, 230, 53, 0.24)');
-        aura.addColorStop(0.55, 'rgba(250, 204, 21, 0.10)');
+      function drawRoyalPoop(cx, baseY, isSuper) {
+        const aura = ctx.createRadialGradient(cx, baseY - 26, 20, cx, baseY - 26, 160);
+        aura.addColorStop(0, isSuper ? 'rgba(244, 63, 94, 0.30)' : 'rgba(163, 230, 53, 0.24)');
+        aura.addColorStop(0.55, 'rgba(250, 204, 21, 0.12)');
         aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        ctx.fillStyle = aura;
-        ctx.beginPath(); ctx.arc(cx, baseY - 26, 155, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(cx, baseY - 26, 160, 0, Math.PI * 2); ctx.fill();
 
-        // Ground shadow
-        ctx.fillStyle = 'rgba(12, 7, 2, 0.55)';
-        ctx.beginPath();
-        ctx.ellipse(cx + 8, baseY + 8, 96, 26, 0, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillStyle = 'rgba(12, 7, 2, 0.55)'; ctx.beginPath(); ctx.ellipse(cx + 8, baseY + 8, 96, 26, 0, 0, Math.PI * 2); ctx.fill();
 
-        // Helper for 3D glossy poop coil tier
         function drawTier(y, rx, ry, colLight, colMid, colDark) {
           const g = ctx.createRadialGradient(cx - rx * 0.28, y - ry * 0.35, 6, cx, y, rx * 1.15);
-          g.addColorStop(0, colLight);
-          g.addColorStop(0.5, colMid);
-          g.addColorStop(1, colDark);
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.ellipse(cx, y, rx, ry, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = '#331d0c';
-          ctx.lineWidth = 2.5;
-          ctx.stroke();
-
-          // Glossy comic highlight
+          g.addColorStop(0, colLight); g.addColorStop(0.5, colMid); g.addColorStop(1, colDark);
+          ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(cx, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#331d0c'; ctx.lineWidth = 2.5; ctx.stroke();
           ctx.fillStyle = 'rgba(255, 230, 195, 0.22)';
-          ctx.beginPath();
-          ctx.ellipse(cx - rx * 0.34, y - ry * 0.28, rx * 0.24, ry * 0.28, -0.35, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.ellipse(cx - rx * 0.34, y - ry * 0.28, rx * 0.24, ry * 0.28, -0.35, 0, Math.PI * 2); ctx.fill();
         }
-
-        // Bottom coil
         drawTier(baseY - 12, 82, 29, '#8b572a', '#6b3e1b', '#3e220c');
-        // Middle coil
         drawTier(baseY - 40, 58, 24, '#966031', '#74441e', '#45260e');
-        // Upper coil
         drawTier(baseY - 64, 34, 17, '#a36a38', '#7d4b22', '#4c2b11');
 
-        // Classic swirl tip right at POOP_THRONE.y (baseY - 82)!
         const tipGrad = ctx.createLinearGradient(cx - 16, baseY - 88, cx + 16, baseY - 64);
-        tipGrad.addColorStop(0, '#a9703d');
-        tipGrad.addColorStop(1, '#583214');
-        ctx.fillStyle = tipGrad;
-        ctx.beginPath();
+        tipGrad.addColorStop(0, '#a9703d'); tipGrad.addColorStop(1, '#583214');
+        ctx.fillStyle = tipGrad; ctx.beginPath();
         ctx.moveTo(cx - 18, baseY - 68);
         ctx.quadraticCurveTo(cx - 8, baseY - 94, cx + 5, baseY - 88);
         ctx.quadraticCurveTo(cx + 12, baseY - 84, cx + 17, baseY - 68);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = '#331d0c';
-        ctx.lineWidth = 2.2;
-        ctx.stroke();
+        ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#331d0c'; ctx.lineWidth = 2.2; ctx.stroke();
 
-        // Animated wavy green-yellow stink lines rising up!
-        ctx.save();
         for (let i = -1; i <= 1; i++) {
-          const sx = cx + i * 48;
-          const phase = state.t * 3.2 + i * 1.7;
-          ctx.strokeStyle = `rgba(163, 230, 53, ${0.32 + Math.sin(phase) * 0.14})`;
-          ctx.lineWidth = 3;
-          ctx.lineCap = 'round';
+          const sx = cx + i * 48, phase = state.t * 3.5 + i * 1.7;
+          ctx.strokeStyle = isSuper
+            ? `rgba(251, 113, 133, ${0.38 + Math.sin(phase) * 0.16})`
+            : `rgba(163, 230, 53, ${0.32 + Math.sin(phase) * 0.14})`;
+          ctx.lineWidth = 3; ctx.lineCap = 'round';
           ctx.beginPath();
           for (let step = 0; step <= 20; step++) {
-            const py = (baseY - 48) - step * 4.2;
-            const px = sx + Math.sin(step * 0.45 - phase) * 8;
-            if (step === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
+            const py = (baseY - 48) - step * 4.2, px = sx + Math.sin(step * 0.45 - phase) * 8;
+            if (step === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
           }
           ctx.stroke();
         }
-        ctx.restore();
       }
 
       function drawRiceBowl(x, y) {
@@ -1371,8 +1596,7 @@
         ctx.fillStyle = grad;
         ctx.beginPath(); ctx.ellipse(x, y - 8, 68, 22, 0, 0, Math.PI);
         ctx.quadraticCurveTo(x - 54, y + 42, x, y + 44); ctx.quadraticCurveTo(x + 54, y + 42, x + 68, y - 8); ctx.fill();
-        ctx.strokeStyle = '#2f5d8c'; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.ellipse(x, y + 4, 62, 18, 0, 0.15, Math.PI - 0.15); ctx.stroke();
+        ctx.strokeStyle = '#2f5d8c'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(x, y + 4, 62, 18, 0, 0.15, Math.PI - 0.15); ctx.stroke();
         ctx.fillStyle = '#ece6da'; ctx.beginPath(); ctx.ellipse(x, y - 8, 68, 22, 0, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = '#2f5d8c'; ctx.lineWidth = 2.5; ctx.stroke();
         ctx.fillStyle = '#fffdf9'; ctx.beginPath(); ctx.ellipse(x, y - 10, 56, 16, 0, 0, Math.PI * 2); ctx.fill();
@@ -1380,26 +1604,21 @@
       function drawDippingPlate(x, y) {
         ctx.fillStyle = 'rgba(25, 12, 4, 0.32)'; ctx.beginPath(); ctx.ellipse(x + 8, y + 12, 62, 20, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#f3eee4'; ctx.beginPath(); ctx.ellipse(x, y, 60, 19, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#c4baa8'; ctx.lineWidth = 2; ctx.stroke();
         ctx.fillStyle = '#7c2d12'; ctx.beginPath(); ctx.ellipse(x, y + 1, 38, 11, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.ellipse(x - 10, y + 1, 5, 2.5, 0.3, 0, Math.PI * 2); ctx.fill();
       }
       function drawTeapot(x, y) {
         ctx.fillStyle = 'rgba(25, 12, 4, 0.4)'; ctx.beginPath(); ctx.ellipse(x + 14, y + 34, 58, 18, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#8b4528'; ctx.lineWidth = 12; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(x - 40, y + 6); ctx.quadraticCurveTo(x - 68, y - 8, x - 74, y - 24); ctx.stroke();
-        ctx.strokeStyle = '#75381e'; ctx.lineWidth = 9;
-        ctx.beginPath(); ctx.arc(x + 42, y - 4, 24, -Math.PI * 0.45, Math.PI * 0.55); ctx.stroke();
-        const grad = ctx.createRadialGradient(x - 16, y - 16, 10, x, y, 55);
-        grad.addColorStop(0, '#c06d46'); grad.addColorStop(0.65, '#8c4324'); grad.addColorStop(1, '#5c2812');
+        ctx.strokeStyle = '#8b4528'; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - 40, y + 6); ctx.quadraticCurveTo(x - 68, y - 8, x - 74, y - 24); ctx.stroke();
+        ctx.strokeStyle = '#75381e'; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(x + 42, y - 4, 24, -Math.PI * 0.45, Math.PI * 0.55); ctx.stroke();
+        const grad = ctx.createRadialGradient(x - 16, y - 16, 10, x, y, 55); grad.addColorStop(0, '#c06d46'); grad.addColorStop(0.65, '#8c4324'); grad.addColorStop(1, '#5c2812');
         ctx.fillStyle = grad; ctx.beginPath(); ctx.ellipse(x, y, 50, 38, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#a65734'; ctx.beginPath(); ctx.ellipse(x, y - 30, 26, 10, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#c4714a'; ctx.beginPath(); ctx.arc(x, y - 42, 8, 0, Math.PI * 2); ctx.fill();
       }
       function drawTeacup(x, y) {
         ctx.fillStyle = 'rgba(25, 12, 4, 0.35)'; ctx.beginPath(); ctx.ellipse(x + 6, y + 18, 28, 9, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#9a4f2d';
-        ctx.beginPath(); ctx.moveTo(x - 25, y - 6); ctx.lineTo(x - 20, y + 14);
+        ctx.fillStyle = '#9a4f2d'; ctx.beginPath(); ctx.moveTo(x - 25, y - 6); ctx.lineTo(x - 20, y + 14);
         ctx.ellipse(x, y + 14, 20, 7, 0, Math.PI, 0, true); ctx.lineTo(x + 25, y - 6); ctx.closePath(); ctx.fill();
         ctx.fillStyle = '#b4623c'; ctx.beginPath(); ctx.ellipse(x, y - 6, 25, 9, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#9ea846'; ctx.beginPath(); ctx.ellipse(x, y - 5, 20, 6.5, 0, 0, Math.PI * 2); ctx.fill();
@@ -1409,166 +1628,115 @@
         if (insect.flightMode === 'CAUGHT') return;
         let shadowY = Math.max(insect.y + 8, Math.min(H - 22, (isBossStage ? 330 : 315) + (insect.y / H) * 175));
         let heightAbove = Math.max(0, shadowY - insect.y);
-        if (insect.flightMode === 'PERCHED' && insect.perchTarget) {
-          shadowY = insect.perchTarget.surfaceY + 6; heightAbove = 0;
-        }
+        if (insect.flightMode === 'PERCHED' && insect.perchTarget) { shadowY = insect.perchTarget.surfaceY + 6; heightAbove = 0; }
         const alpha = Math.max(0.06, 0.38 - heightAbove * 0.0012);
         const rx = Math.max(5, (insect.isBoss ? 18 : 13 - heightAbove * 0.022) * insect.z);
         ctx.fillStyle = `rgba(18, 10, 4, ${alpha})`;
         ctx.beginPath(); ctx.ellipse(insect.x + heightAbove * 0.08, shadowY, rx, rx * 0.42, 0, 0, Math.PI * 2); ctx.fill();
       }
 
-      function drawFly(x, y, scale, isBoss) {
+      function drawFly(x, y, scale, isBoss, isSuper) {
         const cfg = getCfg();
-        ctx.save();
-        ctx.translate(x, y);
-        const s = scale * cfg.bugScale * (isBoss ? 1.18 : 1.0);
+        ctx.save(); ctx.translate(x, y);
+        const s = scale * cfg.bugScale * (isSuper ? 1.15 : isBoss ? 1.12 : 1.0);
         ctx.scale(s, s);
-
         const isPerched = insect.flightMode === 'PERCHED';
-        ctx.rotate(isPerched ? Math.sin(state.t * 3.2) * 0.07 : Math.atan2(insect.vy, insect.vx) * 0.24);
+        ctx.rotate(isPerched ? Math.sin(state.t * 3.5) * 0.07 : Math.atan2(insect.vy, insect.vx) * 0.24);
 
-        // Royal golden glow for Boss Fly
         if (isBoss) {
-          const glow = ctx.createRadialGradient(0, -2, 3, 0, -2, 28);
-          glow.addColorStop(0, 'rgba(250, 204, 21, 0.38)');
-          glow.addColorStop(1, 'rgba(250, 204, 21, 0)');
-          ctx.fillStyle = glow;
-          ctx.beginPath(); ctx.arc(0, -2, 28, 0, Math.PI * 2); ctx.fill();
+          const glow = ctx.createRadialGradient(0, -2, 3, 0, -2, isSuper ? 34 : 28);
+          if (isSuper) {
+            glow.addColorStop(0, 'rgba(251, 113, 133, 0.62)');
+            glow.addColorStop(0.55, 'rgba(250, 204, 21, 0.28)');
+            glow.addColorStop(1, 'rgba(251, 113, 133, 0)');
+          } else {
+            glow.addColorStop(0, 'rgba(250, 204, 21, 0.38)');
+            glow.addColorStop(1, 'rgba(250, 204, 21, 0)');
+          }
+          ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, -2, isSuper ? 34 : 28, 0, Math.PI * 2); ctx.fill();
         }
 
-        // Perched target ring (hidden in Boss Intro cutscene for clean visual)
-        if (isPerched && state.phase !== 'BOSS_INTRO') {
-          const pulse = 0.65 + Math.sin(state.t * 6.5) * 0.35;
-          ctx.strokeStyle = isBoss ? `rgba(248, 113, 113, ${0.58 * pulse})` : `rgba(251, 191, 36, ${0.48 * pulse})`;
+        if (isPerched && state.phase !== 'BOSS_INTRO' && state.phase !== 'SUPER_BOSS_INTRO') {
+          const pulse = 0.65 + Math.sin(state.t * 7) * 0.35;
+          ctx.strokeStyle = isBoss ? `rgba(248, 113, 113, ${0.6 * pulse})` : `rgba(251, 191, 36, ${0.48 * pulse})`;
           ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]);
           ctx.beginPath(); ctx.arc(0, 0, isBoss ? 22 : 19, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
         }
 
         const wf = isPerched ? 0.14 : Math.sin(insect.wingPhase) * 0.95;
 
-        // Legs (Boss rubs front legs menacingly when perched in cutscene!)
         ctx.strokeStyle = '#141418'; ctx.lineWidth = isBoss ? 1.45 : 1.2;
-        for (const side of [-1, 1]) {
-          for (let i = -1; i <= 1; i++) {
-            const rub = (isPerched && i === -1) ? Math.sin(state.t * 14) * 2.2 : 0;
-            ctx.beginPath();
-            ctx.moveTo(i * 3, side * 3);
-            ctx.lineTo(i * 6 + side * 2 + rub, side * 11.5);
-            ctx.stroke();
-          }
+        for (const side of [-1, 1]) for (let i = -1; i <= 1; i++) {
+          const rub = (isPerched && i === -1) ? Math.sin(state.t * (isSuper ? 22 : 14)) * 2.4 : 0;
+          ctx.beginPath(); ctx.moveTo(i * 3, side * 3); ctx.lineTo(i * 6 + side * 2 + rub, side * 11.5); ctx.stroke();
         }
 
-        // Translucent wings
-        ctx.fillStyle = isBoss ? 'rgba(254, 249, 195, 0.52)' : 'rgba(230, 245, 255, 0.52)';
-        ctx.strokeStyle = isBoss ? 'rgba(217, 119, 6, 0.7)' : 'rgba(120, 145, 175, 0.65)';
+        ctx.fillStyle = isSuper ? 'rgba(254, 205, 211, 0.58)' : isBoss ? 'rgba(254, 249, 195, 0.52)' : 'rgba(230, 245, 255, 0.52)';
+        ctx.strokeStyle = isSuper ? 'rgba(244, 63, 94, 0.8)' : isBoss ? 'rgba(217, 119, 6, 0.7)' : 'rgba(120, 145, 175, 0.65)';
         ctx.lineWidth = 0.95;
-        ctx.save(); ctx.translate(-2, -3); ctx.rotate(-0.6 - wf * 0.72);
-        ctx.beginPath(); ctx.ellipse(-7.5, -5, 11.5, 5.2, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
-        ctx.save(); ctx.translate(2, -3); ctx.rotate(0.6 + wf * 0.72);
-        ctx.beginPath(); ctx.ellipse(7.5, -5, 11.5, 5.2, 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+        ctx.save(); ctx.translate(-2, -3); ctx.rotate(-0.6 - wf * 0.72); ctx.beginPath(); ctx.ellipse(-7.5, -5, 11.5, 5.2, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+        ctx.save(); ctx.translate(2, -3); ctx.rotate(0.6 + wf * 0.72); ctx.beginPath(); ctx.ellipse(7.5, -5, 11.5, 5.2, 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
 
-        // Glossy abdomen (emerald-indigo metallic sheen for Boss!)
         const abGrad = ctx.createRadialGradient(-2, 4, 1, 0, 5, 10.5);
-        if (isBoss) {
-          abGrad.addColorStop(0, '#34d399');
-          abGrad.addColorStop(0.45, '#1e3a5f');
-          abGrad.addColorStop(1, '#090d16');
+        if (isSuper) {
+          abGrad.addColorStop(0, '#f43f5e'); abGrad.addColorStop(0.45, '#581c87'); abGrad.addColorStop(1, '#090612');
+        } else if (isBoss) {
+          abGrad.addColorStop(0, '#34d399'); abGrad.addColorStop(0.45, '#1e3a5f'); abGrad.addColorStop(1, '#090d16');
         } else {
-          abGrad.addColorStop(0, '#4a5568');
-          abGrad.addColorStop(0.55, '#1e293b');
-          abGrad.addColorStop(1, '#090d16');
+          abGrad.addColorStop(0, '#4a5568'); abGrad.addColorStop(0.55, '#1e293b'); abGrad.addColorStop(1, '#090d16');
         }
         ctx.fillStyle = abGrad;
         ctx.beginPath(); ctx.ellipse(0, 5, isBoss ? 7.2 : 6.2, isBoss ? 9.0 : 8.2, 0, 0, Math.PI * 2); ctx.fill();
-
-        // Thorax
-        ctx.fillStyle = isBoss ? '#16202e' : '#1f242d';
+        ctx.fillStyle = isSuper ? '#2a0a1e' : isBoss ? '#16202e' : '#1f242d';
         ctx.beginPath(); ctx.ellipse(0, -3, isBoss ? 6.0 : 5.2, isBoss ? 6.0 : 5.5, 0, 0, Math.PI * 2); ctx.fill();
 
-        // Compound eyes (glowing crimson for Boss!)
-        ctx.fillStyle = isBoss ? '#dc2626' : '#7f1d1d';
+        ctx.fillStyle = isSuper ? '#ff1e42' : isBoss ? '#dc2626' : '#7f1d1d';
         ctx.beginPath(); ctx.arc(-3.4, -8.2, isBoss ? 3.2 : 2.8, 0, Math.PI * 2); ctx.arc(3.4, -8.2, isBoss ? 3.2 : 2.8, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = isBoss ? 'rgba(255,230,150,0.75)' : 'rgba(255,200,200,0.45)';
-        ctx.beginPath(); ctx.arc(-4.0, -9.0, 1.0, 0, Math.PI * 2); ctx.arc(2.8, -9.0, 1.0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = isSuper ? '#fef08a' : isBoss ? 'rgba(255,230,150,0.75)' : 'rgba(255,200,200,0.45)';
+        ctx.beginPath(); ctx.arc(-4.0, -9.0, 1.1, 0, Math.PI * 2); ctx.arc(2.8, -9.0, 1.1, 0, Math.PI * 2); ctx.fill();
 
         if (isBoss) {
-          // Angry Boss eyebrows!
-          ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.moveTo(-6.2, -10.8); ctx.lineTo(-1.0, -9.2);
-          ctx.moveTo(6.2, -10.8); ctx.lineTo(1.0, -9.2);
-          ctx.stroke();
+          ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.7;
+          ctx.beginPath(); ctx.moveTo(-6.4, -11.0); ctx.lineTo(-0.8, -9.0); ctx.moveTo(6.4, -11.0); ctx.lineTo(0.8, -9.0); ctx.stroke();
 
-          // --- GOLDEN ROYAL CROWN (Vương miện vàng!) ---
-          ctx.save();
-          ctx.translate(0, -13.5);
-          ctx.rotate(0.08);
+          ctx.save(); ctx.translate(0, -13.5); ctx.rotate(0.08);
           const crownGrad = ctx.createLinearGradient(-8, -10, 8, 2);
-          crownGrad.addColorStop(0, '#fef08a');
-          crownGrad.addColorStop(0.5, '#facc15');
-          crownGrad.addColorStop(1, '#ca8a04');
-          ctx.fillStyle = crownGrad;
-          ctx.strokeStyle = '#713f12';
-          ctx.lineWidth = 1.1;
-
+          crownGrad.addColorStop(0, '#fef9c3'); crownGrad.addColorStop(0.5, '#facc15'); crownGrad.addColorStop(1, '#ca8a04');
+          ctx.fillStyle = crownGrad; ctx.strokeStyle = '#713f12'; ctx.lineWidth = 1.1;
           ctx.beginPath();
-          ctx.moveTo(-7.5, 2.5);
-          ctx.lineTo(-9.0, -6.5);
-          ctx.lineTo(-3.8, -2.2);
-          ctx.lineTo(0, -9.8);
-          ctx.lineTo(3.8, -2.2);
-          ctx.lineTo(9.0, -6.5);
-          ctx.lineTo(7.5, 2.5);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          // Jewels on crown (ruby center + emerald sides)
-          ctx.fillStyle = '#ef4444';
-          ctx.beginPath(); ctx.arc(0, -2.2, 1.8, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#22c55e';
-          ctx.beginPath(); ctx.arc(-5.2, -0.5, 1.2, 0, Math.PI * 2); ctx.arc(5.2, -0.5, 1.2, 0, Math.PI * 2); ctx.fill();
-          // Golden tips
-          ctx.fillStyle = '#fef9c3';
-          ctx.beginPath(); ctx.arc(0, -10.2, 1.3, 0, Math.PI * 2); ctx.arc(-9.0, -6.8, 1.1, 0, Math.PI * 2); ctx.arc(9.0, -6.8, 1.1, 0, Math.PI * 2); ctx.fill();
+          ctx.moveTo(-7.5, 2.5); ctx.lineTo(-9.2, -6.8); ctx.lineTo(-3.8, -2.2); ctx.lineTo(0, -10.2);
+          ctx.lineTo(3.8, -2.2); ctx.lineTo(9.2, -6.8); ctx.lineTo(7.5, 2.5); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, -2.2, 1.8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = isSuper ? '#a855f7' : '#22c55e'; ctx.beginPath(); ctx.arc(-5.2, -0.5, 1.2, 0, Math.PI * 2); ctx.arc(5.2, -0.5, 1.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fef9c3'; ctx.beginPath(); ctx.arc(0, -10.5, 1.4, 0, Math.PI * 2); ctx.arc(-9.2, -7.0, 1.1, 0, Math.PI * 2); ctx.arc(9.2, -7.0, 1.1, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
-
         ctx.restore();
       }
 
       function drawReticle() {
-        if (state.phase !== 'NORMAL' && state.phase !== 'BOSS_FIGHT') return;
-        const cfg = getCfg();
-        const x = state.smoothAimX, y = state.smoothAimY;
+        if (state.phase !== 'NORMAL' && state.phase !== 'BOSS_FIGHT' && state.phase !== 'SUPER_BOSS_FIGHT') return;
+        if (state.swapPhase !== 'READY') return;
+        const cfg = getCfg(), x = state.smoothAimX, y = state.smoothAimY;
         const dist = Math.hypot(x - insect.x, y - insect.y);
-        const coreR = cfg.coreRadius * insect.z + 2;
-        const hitR = cfg.hitRadius * insect.z + 4;
-        const onCore = dist <= coreR && insect.flightMode !== 'CAUGHT';
-        const onEdge = dist <= hitR && insect.flightMode !== 'CAUGHT';
+        const coreR = cfg.coreRadius * insect.z + 2, hitR = cfg.hitRadius * insect.z + 4;
+        const onCore = dist <= coreR && insect.flightMode !== 'CAUGHT', onEdge = dist <= hitR && insect.flightMode !== 'CAUGHT';
 
-        ctx.save();
-        ctx.translate(x, y);
-        const col = onCore
-          ? (insect.flightMode === 'PERCHED' ? '#fbbf24' : '#4ade80')
-          : (onEdge ? '#fb923c' : 'rgba(255, 245, 225, 0.5)');
-
-        ctx.strokeStyle = col;
-        ctx.lineWidth = onCore ? 2.3 : 1.4;
-        ctx.beginPath(); ctx.arc(0, 0, onCore ? 12 : 14, 0, Math.PI * 2); ctx.stroke();
+        ctx.save(); ctx.translate(x, y);
+        const col = onCore ? (insect.flightMode === 'PERCHED' ? '#fbbf24' : '#4ade80') : (onEdge ? '#fb923c' : 'rgba(255, 245, 225, 0.5)');
+        ctx.strokeStyle = col; ctx.lineWidth = onCore ? 2.3 : 1.4;
+        ctx.beginPath(); ctx.arc(0, 0, onCore ? 11.5 : 13.5, 0, Math.PI * 2); ctx.stroke();
         ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, 1.8, 0, Math.PI * 2); ctx.fill();
 
-        if (state.snapCooldown > 0 && state.phase === 'BOSS_FIGHT') {
-          const frac = state.snapCooldown / cfg.snapCooldown;
+        if (state.snapCooldown > 0 && state.phase !== 'NORMAL') {
           ctx.strokeStyle = 'rgba(248, 113, 113, 0.78)'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(0, 0, 19, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * frac); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 0, 19, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * (state.snapCooldown / cfg.snapCooldown)); ctx.stroke();
         }
-
         if (onEdge && insect.flightMode === 'PERCHED') {
           const pct = Math.round(cfg.perchChance * 100);
           ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
-          ctx.fillStyle = 'rgba(20, 12, 6, 0.88)'; ctx.fillRect(-42, -38, 84, 17);
+          ctx.fillStyle = 'rgba(20, 12, 6, 0.88)'; ctx.fillRect(-44, -38, 88, 17);
           ctx.fillStyle = '#fbbf24';
           ctx.fillText(insect.isBoss ? `👑 Đậu: ${pct}%!` : `Đậu: ${pct}%!`, 0, -26);
         }
@@ -1576,46 +1744,65 @@
       }
 
       function drawChopsticks() {
-        const tipX = state.smoothAimX, tipY = state.smoothAimY;
+        const style = CHOPSTICK_STYLES[state.chopstickStyleIdx] || CHOPSTICK_STYLES[0];
+        const slideOffset = state.swapSlide * 290;
+        const tipX = state.smoothAimX + slideOffset * 0.65;
+        const tipY = state.smoothAimY + slideOffset;
         const pinch = Math.sin(state.snapAnim * Math.PI * 0.5);
         const spread = (1 - pinch) * 26 + 1.8;
 
-        const handX = W * 0.84 + (tipX - W * 0.5) * 0.34;
-        const handY = H + 75 + (tipY - H * 0.5) * 0.16;
+        const handX = W * 0.84 + (state.smoothAimX - W * 0.5) * 0.34 + slideOffset * 0.65;
+        const handY = H + 75 + (state.smoothAimY - H * 0.5) * 0.16 + slideOffset;
         const a = Math.atan2(tipY - handY, tipX - handX);
         const px = -Math.sin(a), py = Math.cos(a);
 
-        const topTipX = tipX + px * (spread * 0.52), topTipY = tipY + py * (spread * 0.52);
-        const botTipX = tipX - px * (spread * 0.52), botTipY = tipY - py * (spread * 0.52);
+        // If BROKEN or OUT_OF_STICKS, shorten sticks to jagged broken stubs!
+        const isBrokenStub = (state.swapPhase === 'BROKEN' || state.swapPhase === 'OUT_OF_STICKS');
+        const reach = isBrokenStub ? 0.48 : 1.0;
+
+        const endX = handX + (tipX - handX) * reach;
+        const endY = handY + (tipY - handY) * reach;
+
+        const topTipX = endX + px * (spread * 0.52), topTipY = endY + py * (spread * 0.52);
+        const botTipX = endX - px * (spread * 0.52), botTipY = endY - py * (spread * 0.52);
         const topBaseX = handX + px * 26, topBaseY = handY + py * 26;
         const botBaseX = handX - px * 14, botBaseY = handY - py * 14;
 
         ctx.strokeStyle = 'rgba(20,10,4,0.22)'; ctx.lineWidth = 10; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(botBaseX + 18, botBaseY + 32); ctx.lineTo(botTipX + 14, Math.min(H - 12, botTipY + 48)); ctx.stroke();
 
-        drawSingleChopstick(botBaseX, botBaseY, botTipX, botTipY, 22, 4.0, '#b67d43', '#7a4b1f');
-        if (insect.flightMode === 'CAUGHT') drawFly(tipX, tipY, insect.z * 1.1, insect.isBoss);
-        drawSingleChopstick(topBaseX, topBaseY, topTipX, topTipY, 23, 4.2, '#d39757', '#8c5726');
+        drawSingleChopstick(botBaseX, botBaseY, botTipX, botTipY, 22, isBrokenStub ? 11 : 4.0, style.tipLight, style.tipDark, style.highlight, style.band, isBrokenStub);
+        if (insect.flightMode === 'CAUGHT') drawFly(tipX, tipY, insect.z * 1.1, insect.isBoss, insect.isSuper);
+        drawSingleChopstick(topBaseX, topBaseY, topTipX, topTipY, 23, isBrokenStub ? 11.5 : 4.2, style.light, style.dark, style.highlight, style.band, isBrokenStub);
       }
 
-      function drawSingleChopstick(x1, y1, x2, y2, r1, r2, lightCol, darkCol) {
+      function drawSingleChopstick(x1, y1, x2, y2, r1, r2, lightCol, darkCol, hlCol, bandCol, jaggedEnd = false) {
         const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
         const grad = ctx.createLinearGradient(x1 + nx * r1, y1 + ny * r1, x1 - nx * r1, y1 - ny * r1);
-        grad.addColorStop(0, '#f2ca94'); grad.addColorStop(0.32, lightCol);
-        grad.addColorStop(0.82, darkCol); grad.addColorStop(1, '#4b2a0e');
+        grad.addColorStop(0, hlCol); grad.addColorStop(0.32, lightCol);
+        grad.addColorStop(0.82, darkCol); grad.addColorStop(1, '#1a1008');
 
         ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.moveTo(x1 + nx * r1, y1 + ny * r1);
         ctx.lineTo(x2 + nx * r2, y2 + ny * r2);
-        ctx.arc(x2, y2, r2, Math.atan2(ny, nx), Math.atan2(-ny, -nx), true);
+        if (jaggedEnd) {
+          const ux = dx / len, uy = dy / len;
+          ctx.lineTo(x2 + ux * 12 + nx * (r2 * 0.35), y2 + uy * 12 + ny * (r2 * 0.35));
+          ctx.lineTo(x2 - ux * 5, y2 - uy * 5);
+          ctx.lineTo(x2 + ux * 10 - nx * (r2 * 0.4), y2 + uy * 10 - ny * (r2 * 0.4));
+          ctx.lineTo(x2 - nx * r2, y2 - ny * r2);
+        } else {
+          ctx.arc(x2, y2, r2, Math.atan2(ny, nx), Math.atan2(-ny, -nx), true);
+        }
         ctx.lineTo(x1 - nx * r1, y1 - ny * r1);
         ctx.closePath();
         ctx.fill();
 
-        for (const frac of [0.16, 0.21]) {
+        const bandFracs = jaggedEnd ? [0.30, 0.40] : [0.16, 0.21];
+        for (const frac of bandFracs) {
           const bx = x1 + dx * frac, by = y1 + dy * frac, br = r1 + (r2 - r1) * frac;
-          ctx.strokeStyle = '#5c1818'; ctx.lineWidth = 6;
+          ctx.strokeStyle = bandCol; ctx.lineWidth = 6;
           ctx.beginPath(); ctx.moveTo(bx + nx * br, by + ny * br); ctx.lineTo(bx - nx * br, by - ny * br); ctx.stroke();
         }
       }
